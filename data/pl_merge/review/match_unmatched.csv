@@ -2,3 +2,6 @@ understat_match_id,season,kickoff_raw,home_team_id,away_team_id,is_result,home_c
 31282,2026-2027,2026-11-21 15:00:00,244,72,false,94,Brentford,11,Everton,2026-11-21,no_fpl_fixture
 31326,2026-2027,2026-12-12 15:00:00,91,82,false,88,Hull,6,Tottenham,2026-12-12,no_fpl_fixture
 31334,2026-2027,2026-12-19 15:00:00,80,71,false,8,Chelsea,7,Aston Villa,2026-12-19,no_fpl_fixture
+31382,2026-2027,2027-01-16 15:00:00,244,220,false,94,Brentford,36,Brighton,2027-01-16,no_fpl_fixture
+31396,2026-2027,2027-01-23 15:00:00,245,80,false,2,Leeds,8,Chelsea,2027-01-23,no_fpl_fixture
+31407,2026-2027,2027-01-30 15:00:00,244,89,false,94,Brentford,1,Manchester United,2027-01-30,no_fpl_fixture
