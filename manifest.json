@@ -1,8 +1,8 @@
 {
-  "built_at_utc": "2026-11-29T18:33:23Z",
+  "built_at_utc": "2026-11-30T08:43:03Z",
   "source": "olbauday/FPL-Core-Insights",
   "source_repo": "https://github.com/olbauday/FPL-Core-Insights",
-  "source_commit": "6f7e72adafd23f8d1c3120aedb758b46d9467c9b",
+  "source_commit": "aa8d2dbdae4e396c54b1d5aca320c87e165d1477",
   "seasons": [
     "2025-2026",
     "2026-2027"
@@ -29,45 +29,45 @@
     "Uefa Super Cup"
   ],
   "row_counts": {
-    "player_match": 22658,
-    "player_gw": 37922,
+    "player_match": 22897,
+    "player_gw": 37923,
     "team_match": 1928,
-    "fixtures": 264
+    "fixtures": 263
   },
   "null_rate": {
     "player_match": {
       "corners": 1.0,
-      "penalties_order": 0.8962,
-      "direct_freekicks_order": 0.8896,
-      "walking_distance": 0.8771,
-      "corners_and_indirect_freekicks_order": 0.8524,
-      "number_of_sprints": 0.7357,
-      "sprinting_distance": 0.7294,
-      "top_speed": 0.7222,
-      "distance_covered": 0.7222,
-      "running_distance": 0.7222,
+      "penalties_order": 0.8961,
+      "direct_freekicks_order": 0.8893,
+      "walking_distance": 0.8784,
+      "corners_and_indirect_freekicks_order": 0.8518,
+      "number_of_sprints": 0.731,
+      "sprinting_distance": 0.7242,
+      "top_speed": 0.7169,
+      "distance_covered": 0.7169,
+      "running_distance": 0.7169,
       "np_xg": 0.656,
       "set_piece_xg": 0.656,
       "open_play_xg": 0.656,
       "penalty_shots": 0.656,
-      "rating": 0.4449,
-      "yellow_cards": 0.4344,
-      "red_cards": 0.4344,
-      "started": 0.4042,
-      "formation": 0.4042,
-      "lineup_status": 0.4042,
-      "lineup_team_code": 0.4042,
-      "defensive_contributions": 0.345,
-      "big_chances_missed": 0.3361,
-      "offsides": 0.3361,
-      "successful_dribbles_percent": 0.3232
+      "rating": 0.4507,
+      "yellow_cards": 0.4403,
+      "red_cards": 0.4403,
+      "started": 0.4104,
+      "formation": 0.4104,
+      "lineup_status": 0.4104,
+      "lineup_team_code": 0.4104,
+      "defensive_contributions": 0.3519,
+      "big_chances_missed": 0.3431,
+      "offsides": 0.3431,
+      "successful_dribbles_percent": 0.3303
     },
     "player_gw": {
       "set_piece_threat": 1.0,
       "penalties_order": 0.9362,
       "direct_freekicks_order": 0.9337,
       "corners_and_indirect_freekicks_order": 0.9132,
-      "news": 0.6553,
+      "news": 0.6552,
       "points_per_game": 0.1586,
       "player_id": 0.0,
       "gw": 0.0,
@@ -111,10 +111,10 @@
       "strength_defence_home": 0.5202,
       "strength_defence_away": 0.5202,
       "elo": 0.5197,
-      "np_xg": 0.3553,
-      "np_xg_against": 0.3553,
-      "xg_open_play": 0.3522,
-      "xg_set_play": 0.3522
+      "np_xg": 0.3491,
+      "np_xg_against": 0.3491,
+      "xg_open_play": 0.346,
+      "xg_set_play": 0.346
     },
     "fixtures": {
       "kickoff_utc": 0.0038,
@@ -496,19 +496,19 @@
     "player_match/season=2026-2027/competition=Conference League/part.parquet",
     "team_match/season=2025-2026/competition=Premier League/part.parquet",
     "team_match/season=2026-2027/competition=Premier League/part.parquet",
-    "team_match/season=2025-2026/competition=Champions League/part.parquet",
-    "team_match/season=2025-2026/competition=Europa League/part.parquet",
-    "team_match/season=2026-2027/competition=Friendlies/part.parquet",
     "team_match/season=2026-2027/competition=EFL Cup/part.parquet",
-    "team_match/season=2025-2026/competition=EFL Cup/part.parquet",
-    "team_match/season=2026-2027/competition=Champions League/part.parquet",
+    "team_match/season=2025-2026/competition=Champions League/part.parquet",
+    "team_match/season=2026-2027/competition=Friendlies/part.parquet",
     "team_match/season=2026-2027/competition=Europa League/part.parquet",
+    "team_match/season=2026-2027/competition=Champions League/part.parquet",
+    "team_match/season=2025-2026/competition=EFL Cup/part.parquet",
+    "team_match/season=2025-2026/competition=Europa League/part.parquet",
     "team_match/season=2025-2026/competition=Conference League/part.parquet",
     "team_match/season=2026-2027/competition=Conference League/part.parquet",
     "team_match/season=2026-2027/competition=Uefa Super Cup/part.parquet",
     "team_match/season=2026-2027/competition=Community Shield/part.parquet",
-    "player_gw/season=2025-2026/part.parquet",
     "player_gw/season=2026-2027/part.parquet",
+    "player_gw/season=2025-2026/part.parquet",
     "fixtures/season=2025-2026/part.parquet",
     "fixtures/season=2026-2027/part.parquet"
   ],
@@ -516,10 +516,10 @@
     {
       "join": "players:2026-2027|Champions League|4",
       "left_rows": 107,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 107,
       "unmatched_left": 0,
-      "unmatched_right": 567,
+      "unmatched_right": 568,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -536,10 +536,10 @@
     {
       "join": "players:2026-2027|Champions League|7",
       "left_rows": 106,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 106,
       "unmatched_left": 0,
-      "unmatched_right": 568,
+      "unmatched_right": 569,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -556,10 +556,10 @@
     {
       "join": "players:2026-2027|Champions League|8",
       "left_rows": 105,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 105,
       "unmatched_left": 0,
-      "unmatched_right": 569,
+      "unmatched_right": 570,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -576,10 +576,10 @@
     {
       "join": "players:2026-2027|Champions League|10",
       "left_rows": 112,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 112,
       "unmatched_left": 0,
-      "unmatched_right": 562,
+      "unmatched_right": 563,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -596,10 +596,10 @@
     {
       "join": "players:2026-2027|Champions League|12",
       "left_rows": 109,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 109,
       "unmatched_left": 0,
-      "unmatched_right": 565,
+      "unmatched_right": 566,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -616,10 +616,10 @@
     {
       "join": "players:2026-2027|Community Shield|0",
       "left_rows": 40,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 40,
       "unmatched_left": 0,
-      "unmatched_right": 634,
+      "unmatched_right": 635,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -636,10 +636,10 @@
     {
       "join": "players:2026-2027|Conference League|7",
       "left_rows": 21,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 21,
       "unmatched_left": 0,
-      "unmatched_right": 653,
+      "unmatched_right": 654,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -656,10 +656,10 @@
     {
       "join": "players:2026-2027|Conference League|8",
       "left_rows": 20,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 20,
       "unmatched_left": 0,
-      "unmatched_right": 654,
+      "unmatched_right": 655,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -676,10 +676,10 @@
     {
       "join": "players:2026-2027|Conference League|10",
       "left_rows": 19,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 19,
       "unmatched_left": 0,
-      "unmatched_right": 655,
+      "unmatched_right": 656,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -696,10 +696,10 @@
     {
       "join": "players:2026-2027|Conference League|12",
       "left_rows": 20,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 20,
       "unmatched_left": 0,
-      "unmatched_right": 654,
+      "unmatched_right": 655,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -716,10 +716,10 @@
     {
       "join": "players:2026-2027|EFL Cup|2",
       "left_rows": 215,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 215,
       "unmatched_left": 0,
-      "unmatched_right": 459,
+      "unmatched_right": 460,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -736,10 +736,10 @@
     {
       "join": "players:2026-2027|EFL Cup|4",
       "left_rows": 132,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 132,
       "unmatched_left": 0,
-      "unmatched_right": 542,
+      "unmatched_right": 543,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -756,10 +756,10 @@
     {
       "join": "players:2026-2027|EFL Cup|5",
       "left_rows": 238,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 238,
       "unmatched_left": 0,
-      "unmatched_right": 436,
+      "unmatched_right": 437,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -776,10 +776,10 @@
     {
       "join": "players:2026-2027|EFL Cup|9",
       "left_rows": 245,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 245,
       "unmatched_left": 0,
-      "unmatched_right": 429,
+      "unmatched_right": 430,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
@@ -796,10 +796,10 @@
     {
       "join": "players:2026-2027|Europa League|5",
       "left_rows": 59,
-      "right_rows": 674,
+      "right_rows": 675,
       "out_rows": 59,
       "unmatched_left": 0,
-      "unmatched_right": 615,
+      "unmatched_right": 616,
       "duplicate_keys_left": 0,
       "duplicate_keys_right": 0
     },
