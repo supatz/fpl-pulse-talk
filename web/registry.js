@@ -1,4 +1,25 @@
 /* Single source of truth for labels, tooltips, formats, and view configs. */
+/** Appended in UI tips as "Source: …". FPL = FPL-Core / Opta match layer on this site. */
+export function metricSource(key, view = "") {
+  const m = METRICS[key];
+  if (m?.source) return m.source;
+  if (String(key).endsWith("_sf") || key === "BCT_xg") return "SofaScore";
+  if (String(key).startsWith("US")) return "Understat";
+  if (["BCC", "BCT", "BCS", "BCM"].includes(key)) {
+    if (view === "teams" && key === "BCC") return "FPL";
+    return "Understat";
+  }
+  if (key === "SiB" || key === "SiB-A") return view === "teams" ? "FPL" : "Understat";
+  if (key === "BCC-A") return "FPL";
+  return "FPL";
+}
+
+export function formatMetricTip(key, view = "") {
+  const m = METRICS[key] || {};
+  const tip = String(m.tip || m.label || key).trim();
+  return `${tip}\nSource: ${metricSource(key, view)}`;
+}
+
 export const METRICS = {
   player: { label: "Player", tip: "Display name (web_name).", fmt: "text", sticky: true },
   team: { label: "Team", tip: "Club short name.", fmt: "text" },
@@ -23,45 +44,61 @@ export const METRICS = {
   TiB: { label: "TiB", tip: "Touches in the opposition box. A creation / threat proxy.", fmt: "int", per90: true },
   BCC: {
     label: "BCC",
-    tip: "Big chances created (Understat). Assisted shots with xG > 0.27 in the window.",
+    tip: "Big chances created. Players: Understat (hidden chip — use BCC_sf). Teams: Opta big_chances.",
     fmt: "int",
     per90: true,
   },
   BCT: {
     label: "BCT",
-    tip: "Big chances taken (Understat). Shots with xG > 0.27 in the window. Equals BCS + BCM.",
+    tip: "Big chances taken (Understat). Shots with xG > 0.27 in the window. Equals BCS + BCM. No SofaScore equivalent (hidden).",
     fmt: "int",
     per90: true,
+    source: "Understat",
+    hidden: true,
   },
   BCS: {
     label: "BCS",
-    tip: "Big chances scored (Understat). Goals from shots with xG > 0.27.",
+    tip: "Big chances scored (Understat). Goals from shots with xG > 0.27. No SofaScore equivalent (hidden).",
     fmt: "int",
     per90: true,
+    source: "Understat",
+    hidden: true,
   },
   BCM: {
     label: "BCM",
-    tip: "Big chances missed (Understat). Non-goal shots with xG > 0.27. Distinct from Opta big_chances_missed.",
+    tip: "Big chances missed (Understat). Hidden on player tables — use BCM_sf. Distinct from Opta BCM_opta.",
     fmt: "int",
     per90: true,
+    source: "Understat",
+    hidden: true,
   },
   BCC_sf: {
     label: "BCC_sf",
     tip: "Big chances created (SofaScore lineup bigChancesCreated). Null when the player is unmapped or ingest failed — never filled with 0.",
     fmt: "int",
     per90: true,
+    source: "SofaScore",
   },
   BCM_sf: {
     label: "BCM_sf",
     tip: "Big chances missed (SofaScore lineup bigChancesMissed). Distinct from Understat BCM and Opta BCM_opta.",
     fmt: "int",
     per90: true,
+    source: "SofaScore",
   },
   SiB_sf: {
     label: "SiB_sf",
     tip: "Shots inside the box from SofaScore shot coordinates (six-yard + penalty area). Distinct from Understat SiB.",
     fmt: "int",
     per90: true,
+    source: "SofaScore",
+  },
+  BCT_xg: {
+    label: "BCT_xg",
+    tip: "Big chances taken proxy from SofaScore shot xG: count of shots with xG > 0.3. Not a native SofaScore big-chance-taken field (API only publishes created + missed).",
+    fmt: "int",
+    per90: true,
+    source: "SofaScore",
   },
   xGOT: { label: "xGOT", tip: "Expected goals on target (player shots).", fmt: "2dp", per90: true },
   CS: { label: "CS", tip: "Clean sheets in the window (FPL, Premier League).", fmt: "int" },
@@ -98,22 +135,29 @@ export const METRICS = {
   PS: { label: "PS", tip: "Penalties saved.", fmt: "int" },
   SiB: {
     label: "SiB",
-    tip: "Shots inside the box. Players: Understat shot_zone six_yard + penalty_area. Teams: Opta shots_inside_box.",
+    tip: "Shots inside the box. Players: Understat shot_zone (hidden — use SiB_sf). Teams: Opta shots_inside_box (still shown).",
     fmt: "int",
     per90: true,
   },
-  SvIB: { label: "SvIB", tip: "Saves inside the box (Opta).", fmt: "int", per90: true },
-  "SiB-A": { label: "SiB-A", tip: "Shots inside the box conceded (Opta).", fmt: "int" },
+  SvIB: { label: "SvIB", tip: "Saves inside the box (Opta).", fmt: "int", per90: true, source: "FPL" },
+  "SiB-A": { label: "SiB-A", tip: "Shots inside the box conceded (Opta).", fmt: "int", source: "FPL" },
   HC: { label: "HC", tip: "High claims.", fmt: "int" },
   SW: { label: "SW", tip: "Sweeper actions.", fmt: "int" },
-  USMin: { label: "US Min", tip: "Understat roster minutes. Kept separate from FPL/Opta minutes.", fmt: "int" },
-  USxG: { label: "US xG", tip: "Understat expected goals from the mapped player-match roster.", fmt: "2dp", per90: true },
-  USxA: { label: "US xA", tip: "Understat expected assists from the mapped player-match roster.", fmt: "2dp", per90: true },
-  USnpxG: { label: "US npxG", tip: "Understat non-penalty expected goals when published on the roster row.", fmt: "2dp", per90: true },
-  USxGC: { label: "US xGChain", tip: "Understat xGChain: xG of possessions in which the player was involved.", fmt: "2dp", per90: true },
-  USxGB: { label: "US xGBuildup", tip: "Understat xGBuildup: xGChain excluding the final shot and key pass.", fmt: "2dp", per90: true },
-  USSh: { label: "US Sh", tip: "Understat shots from the mapped player-match roster.", fmt: "int", per90: true },
-  USKP: { label: "US KP", tip: "Understat key passes from the mapped player-match roster.", fmt: "int", per90: true },
+  USMin: { label: "US Min", tip: "Understat roster minutes. Kept separate from FPL/Opta minutes.", fmt: "int", source: "Understat", hidden: true },
+  USxG: { label: "US xG", tip: "Understat expected goals from the mapped player-match roster.", fmt: "2dp", per90: true, source: "Understat", hidden: true },
+  USxA: { label: "US xA", tip: "Understat expected assists from the mapped player-match roster.", fmt: "2dp", per90: true, source: "Understat", hidden: true },
+  USnpxG: { label: "US npxG", tip: "Understat non-penalty expected goals when published on the roster row.", fmt: "2dp", per90: true, source: "Understat", hidden: true },
+  USxGC: { label: "US xGChain", tip: "Understat xGChain: xG of possessions in which the player was involved.", fmt: "2dp", per90: true, source: "Understat", hidden: true },
+  USxGB: { label: "US xGBuildup", tip: "Understat xGBuildup: xGChain excluding the final shot and key pass.", fmt: "2dp", per90: true, source: "Understat", hidden: true },
+  USSh: { label: "US Sh", tip: "Understat shots from the mapped player-match roster.", fmt: "int", per90: true, source: "Understat", hidden: true },
+  USKP: { label: "US KP", tip: "Understat key passes from the mapped player-match roster.", fmt: "int", per90: true, source: "Understat", hidden: true },
+  DC_awards: {
+    label: "DC",
+    tip: "Number of gameweeks in the window where the player earned FPL DefCon points (DefCon ≥ position threshold).",
+    fmt: "int",
+    source: "FPL",
+  },
+  GI: { label: "GI", tip: "Goal involvements = G + A.", fmt: "int", per90: true, source: "FPL" },
   Pts: { label: "Pts", tip: "League points (3/1/0) in the window.", fmt: "int" },
   /** Team table: against metrics use short form + -A. */
   "G-A": { label: "G-A", tip: "Goals conceded.", fmt: "1dp" },
@@ -150,16 +194,17 @@ export const VIEWS = {
     positions: ["Forward", "Midfielder"],
     columns: ["player", "team", "pos", "Cost", "apps", "Pts", "G", "xG", "npxG", "A", "xA", "xGI", "CC", "SoT"],
     metricGroups: {
-      creativity: ["Dr", "F3", "Cr", "BCC"],
-      threat: ["SPxG", "xGOT", "Sh", "SiB", "TiB", "BCT", "BCS", "BCM"],
+      creativity: ["Dr", "F3", "Cr", "BCC_sf"],
+      threat: ["SPxG", "xGOT", "Sh", "SiB_sf", "TiB", "BCT_xg", "BCM_sf"],
       defending: ["DefCon", "CBI", "Tkl", "Rec"],
       fpl: ["Bon", "BPS", "YC"],
-      understat: ["USxGC", "USxGB"],
-      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf"],
+      understat: ["USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "SiB"],
+      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     },
+    hiddenMetricGroups: ["understat"],
     defaultSort: "xGI",
     defaultDir: "desc",
-    per90Keys: ["G", "A", "xG", "xA", "xGI", "Sh", "SoT", "CC", "SiB", "TiB", "xGOT", "npxG", "F3", "Dr", "Cr", "SPxG", "Rec", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf"],
+    per90Keys: ["G", "A", "xG", "xA", "xGI", "Sh", "SoT", "CC", "SiB", "TiB", "xGOT", "npxG", "F3", "Dr", "Cr", "SPxG", "Rec", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     always90Keys: ["Tkl", "CBI", "DefCon"],
     minMinsDefault: 60,
     positionFilter: true,
@@ -169,16 +214,17 @@ export const VIEWS = {
     positions: ["Defender"],
     columns: ["player", "team", "pos", "Cost", "apps", "Pts", "CS", "GC", "DefCon", "G", "xG", "A", "xA", "xGI", "CC", "SoT"],
     metricGroups: {
-      creativity: ["Dr", "F3", "Cr", "BCC"],
-      threat: ["SPxG", "xGOT", "Sh", "SiB", "TiB", "BCT", "BCS", "BCM"],
+      creativity: ["Dr", "F3", "Cr", "BCC_sf"],
+      threat: ["SPxG", "xGOT", "Sh", "SiB_sf", "TiB", "BCT_xg", "BCM_sf"],
       defending: ["Clr", "Blk", "Int", "Tkl"],
       fpl: ["Bon", "BPS", "YC"],
-      understat: ["USxGC", "USxGB"],
-      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf"],
+      understat: ["USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "SiB"],
+      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     },
+    hiddenMetricGroups: ["understat"],
     defaultSort: "DefCon",
     defaultDir: "desc",
-    per90Keys: ["G", "A", "xG", "xA", "xGI", "CC", "SoT", "Dr", "F3", "Cr", "SPxG", "xGOT", "Sh", "SiB", "TiB", "Clr", "Blk", "Int", "GC", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf"],
+    per90Keys: ["G", "A", "xG", "xA", "xGI", "CC", "SoT", "Dr", "F3", "Cr", "SPxG", "xGOT", "Sh", "SiB", "TiB", "Clr", "Blk", "Int", "GC", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     always90Keys: ["Tkl", "DefCon"],
     minMinsDefault: 60,
   },
@@ -187,16 +233,17 @@ export const VIEWS = {
     positions: ["Goalkeeper"],
     columns: ["player", "team", "pos", "Cost", "apps", "Pts", "CS", "GC"],
     metricGroups: {
-      creativity: ["BCC"],
-      threat: ["BCT", "BCS", "BCM"],
+      creativity: ["BCC_sf"],
+      threat: ["BCM_sf", "SiB_sf", "BCT_xg"],
       defending: ["Saves", "SvIB", "xGOTf", "xGP", "PS"],
       fpl: ["Bon", "BPS", "YC"],
-      understat: ["USxGC", "USxGB"],
-      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf"],
+      understat: ["USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "SiB"],
+      sofascore: ["BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     },
+    hiddenMetricGroups: ["understat"],
     defaultSort: "Pts",
     defaultDir: "desc",
-    per90Keys: ["Saves", "GC", "xGOTf", "SvIB", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf"],
+    per90Keys: ["Saves", "GC", "xGOTf", "SvIB", "USxGC", "USxGB", "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"],
     always90Keys: [],
     minMinsDefault: 60,
   },
@@ -258,4 +305,3 @@ export const STORAGE_KEY = "fplpulse.v4";
 export const PLAYER_WINDOWS = Array.from({ length: 38 }, (_, i) => i + 1);
 export const INSIGHT_WINDOWS = Array.from({ length: 10 }, (_, i) => i + 1);
 export const MIN_MINS_OPTIONS = [0, 30, 45, 60, 70, 80];
-export const FDR_URL = "https://premierfantasytools.com/fpl-fixture-difficulty/";

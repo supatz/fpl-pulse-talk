@@ -5,7 +5,7 @@
   const TOP_TEAMS = 10;
   const HEADER_H = 42;
   const MIN_FONT = 5;
-  const BC_KEYS = ["BCC", "BCT", "BCS", "BCM"];
+  const BC_KEYS = ["BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg"];
   const METRICS = {
     G: {
       name: "Goals",
@@ -36,11 +36,11 @@
       lines: [["DefCon"], ["CS"]],
     },
     BigChance: {
-      name: "Big chances",
+      name: "Big chances (SofaScore)",
       keys: [...BC_KEYS],
-      show: ["BCT", "BCS", "BCM"],
-      extra: ["BCC"],
-      lines: [["BCT"], ["BCS", "BCM"]],
+      show: ["BCT_xg", "BCM_sf"],
+      extra: ["BCC_sf", "SiB_sf"],
+      lines: [["BCT_xg"], ["BCM_sf"]],
     },
   };
   const FIELDS = {
@@ -55,15 +55,14 @@
     xGI: { label: "xGI", name: "Expected goal involvements", short: "Expected involvement", digits: 2 },
     DefCon: { label: "DC", name: "Defensive contributions", digits: 0 },
     CS: { label: "CS", name: "Clean sheets", digits: 0 },
-    SiB: { label: "SiB", name: "Shots in box (US)", digits: 0 },
-    BCC: { label: "BCC", name: "Big chances created", short: "Big chance created (US)", digits: 0 },
-    BCT: { label: "BCT", name: "Big chances taken", short: "Big chance taken (US)", digits: 0 },
-    BCS: { label: "BCS", name: "Big chances scored", short: "Big chance scored (US)", digits: 0 },
-    BCM: { label: "BCM", name: "Big chances missed", short: "Big chance missed (US)", digits: 0 },
+    SiB_sf: { label: "SiB_sf", name: "Shots in box (SofaScore)", digits: 0 },
+    BCC_sf: { label: "BCC_sf", name: "Big chances created (SofaScore)", short: "Big chance created (SF)", digits: 0 },
+    BCM_sf: { label: "BCM_sf", name: "Big chances missed (SofaScore)", short: "Big chance missed (SF)", digits: 0 },
+    BCT_xg: { label: "BCT_xg", name: "Big chances taken proxy (SofaScore xG > 0.3)", short: "BCT proxy (xG>0.3)", digits: 0 },
   };
   /** Optional tile/tooltip metrics the user can add on top of the metric-group pair. */
-  const EXTRA_METRIC_KEYS = ["G", "xG", "npxG", "xGOT", "A", "xA", "CC", "BCC", "BCT", "DefCon", "CS", "SoT", "SiB"];
-  const SUM_KEYS = ["G", "A", "xGI", "xG", "xA", "npxG", "xGOT", "SoT", "SiB", "CC", "DefCon", "BCC", "BCT", "BCS", "BCM"];
+  const EXTRA_METRIC_KEYS = ["G", "xG", "npxG", "xGOT", "A", "xA", "CC", "BCC_sf", "BCM_sf", "BCT_xg", "DefCon", "CS", "SoT", "SiB_sf"];
+  const SUM_KEYS = ["G", "A", "xGI", "xG", "xA", "npxG", "xGOT", "SoT", "SiB_sf", "CC", "DefCon", "BCC_sf", "BCM_sf", "BCT_xg"];
   const MAX_TILE_LINES = 4;
   const { teamFill, textOnTeam } = window.TeamColors;
   const TILE_FONT = "Roboto, Helvetica Neue, Segoe UI, sans-serif";
@@ -235,7 +234,7 @@
       A: "Who's creating the chances and assists?",
       xGI: "Who's involved in the best chances?",
       DefCon: "Who's putting in the defensive work?",
-      BigChance: "Who's taking, scoring, or missing the big chances?",
+      BigChance: "Who's creating or missing SofaScore big chances?",
     };
     const gloss = [];
     for (const key of group.show || []) {
@@ -453,13 +452,12 @@
           npxG: 0,
           xGOT: 0,
           SoT: 0,
-          SiB: 0,
+          SiB_sf: 0,
           CC: 0,
           DefCon: 0,
-          BCC: 0,
-          BCT: 0,
-          BCS: 0,
-          BCM: 0,
+          BCC_sf: 0,
+          BCM_sf: 0,
+          BCT_xg: 0,
           csByGw: new Map(),
         });
       }
@@ -525,7 +523,7 @@
 
     const mode = state.teamMode === "preset" ? "top 10 teams" : state.teamMode === "all" ? "all teams" : "custom teams";
     const position = els.position.options[els.position.selectedIndex]?.textContent || "All positions";
-    const srcNote = BC_KEYS.includes(sortKey) || state.metric === "BigChance" ? "FPL + Understat big chances" : "FPL-Core";
+    const srcNote = BC_KEYS.includes(sortKey) || state.metric === "BigChance" ? "FPL + SofaScore big chances / SiB" : "FPL-Core";
     const rateNote = [state.per90 ? "per 90" : null, state.min45 ? "45+ mins" : null].filter(Boolean).join(" · ");
     els.status.textContent = `${state.season} · GW ${state.gwFrom}–${state.gwTo} · ${position}${rateNote ? ` · ${rateNote}` : ""} · ${teams.length} teams (${mode}) · team and tile area follow ${FIELDS[sortKey].label} · top ${TOP_PLAYERS_PER_TEAM} positive players per team · ${srcNote}`;
 

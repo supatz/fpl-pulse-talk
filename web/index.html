@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=57" />
-  <link rel="stylesheet" href="./understat-shots.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=66" />
+  <link rel="stylesheet" href="./understat-shots.css?v=22" />
 </head>
 <body>
   <div id="tooltip" hidden></div>
@@ -105,7 +105,7 @@
           <div class="nav-kids">
             <a class="nav-link" href="#insights-understat" data-page="insights-understat" data-name="nav.insights.understat">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="10" width="7" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-              <span>Understat</span>
+              <span>Understat</span><span class="nav-badge-redacted">Redacted</span>
             </a>
             <a class="nav-link" href="#insights-sofascore" data-page="insights-sofascore" data-name="nav.insights.sofascore">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="10" width="7" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -133,7 +133,11 @@
             </a>
             <a class="nav-link" href="#insights-team-sides" data-page="insights-team-sides" data-name="nav.insights.team_sides">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.3 5v14M14.7 5v14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-              <span>Team shot sides</span>
+              <span>Team shot sides</span><span class="nav-badge-redacted">Redacted</span>
+            </a>
+            <a class="nav-link" href="#insights-player-comparison" data-page="insights-player-comparison" data-name="nav.insights.player_comparison">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17V7M12 17V9M17 17V5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 19h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span>Player comparison</span>
             </a>
             <a class="nav-link" href="#insights-fixture-proof" data-page="insights-fixture-proof" data-name="nav.insights.fixture_proof">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="12" r="2.2" fill="currentColor" opacity="0.55"/></svg>
@@ -243,16 +247,40 @@
         <section class="page" id="page-fixtures" hidden>
           <div class="page-head">
             <div class="name-row" data-name="fixtures.title"><h1>Fixtures</h1></div>
-            <p class="lede">One gameweek of predicted-xG cards. The next GW appears only after this one is finished.</p>
+            <p class="lede">Opponent-adjusted fixture difficulty. Upcoming GW slider sets the table window; History GW slider refits scores from finished matches. Click Σ or a GW header to sort; × hides a column.</p>
+          </div>
+          <div class="fdr-page" id="fixtures-fdr-root" data-name="fixtures.fdr_grid">
+            <section class="perf-controls" aria-label="Fixture difficulty controls" data-name="fixtures.controls">
+              <div class="perf-field" data-name="fixtures.controls.view">
+                <span>View</span>
+                <div class="pcomp-views" id="fixtures-fdr-views"></div>
+              </div>
+              <div class="perf-field" data-name="fixtures.controls.gw">
+                <span>Upcoming</span>
+                <div class="timing-gw">
+                  <span class="timing-gw-label" id="fixtures-fdr-gw-label">GW —</span>
+                  <div class="range-2" id="fixtures-fdr-gw-range"></div>
+                </div>
+              </div>
+              <div class="perf-field" id="fixtures-fdr-hist-field" data-name="fixtures.controls.history" hidden>
+                <span>History (calibrate)</span>
+                <div class="timing-gw">
+                  <span class="timing-gw-label" id="fixtures-fdr-hist-label">GW —</span>
+                  <div class="range-2" id="fixtures-fdr-hist-range"></div>
+                </div>
+              </div>
+            </section>
+            <p class="perf-status" id="fixtures-fdr-status" data-name="fixtures.fdr_grid.status"></p>
+            <div class="fdr-legend" id="fixtures-fdr-legend" data-name="fixtures.fdr_grid.legend" aria-label="FDR colour scale"></div>
+            <div class="fdr-hidden-row" id="fixtures-fdr-hidden" data-name="fixtures.fdr_grid.hidden_gws" hidden></div>
+            <div id="fixtures-fdr-grid" data-name="fixtures.fdr_grid.table"></div>
+            <div class="fpl-map-tip" id="fixtures-fdr-tip" hidden></div>
+          </div>
+          <details class="fdr-cards-details" data-name="fixtures.cards_details">
+            <summary>Next gameweek predicted-xG cards</summary>
             <p id="fixtures-gw-label" class="lede tight" data-name="fixtures.gwlabel"></p>
-          </div>
-          <div class="toolbar" data-name="fixtures.controls">
-            <div id="fixtures-comp-host"></div>
-            <a id="fdr-link" class="btn-ext" data-name="fixtures.fdr" target="_blank" rel="noopener">Full FDR planner ↗</a>
-          </div>
-          <div id="fixtures-cards" class="fx-grid" data-name="fixtures.cards"></div>
-          <div class="name-row" data-name="fixtures.ticker.title"><h2>Next six gameweeks</h2></div>
-          <div id="fixtures-ticker" class="ticker-wrap" data-name="fixtures.ticker"></div>
+            <div id="fixtures-cards" class="fx-grid" data-name="fixtures.cards"></div>
+          </details>
         </section>
 
         <section class="page" id="page-gw-review" hidden>
@@ -300,12 +328,13 @@
           <div id="gk-root"></div>
         </section>
 
-        <section class="page" id="page-insights-understat" hidden>
+        <section class="page is-redacted" id="page-insights-understat" hidden>
           <div class="page-head">
             <div class="name-row" data-name="insights.understat.title"><h1>Understat</h1></div>
+            <p class="page-redacted-banner">Redacted — Understat-only page. Prefer SofaScore insights while Understat is unavailable. Page kept for reference; content is dimmed.</p>
             <p class="lede">How teams create and concede shots — when in the match, and how fast the attack builds. Treemap, mixes, defence, match clock, and attack tempo.</p>
           </div>
-          <div class="us-shots" id="us-shots-root">
+          <div class="us-shots page-body-redact" id="us-shots-root">
             <nav class="views" aria-label="Views" data-name="shots.views">
               <button type="button" class="view on" data-view="treemap" data-name="shots.views.treemap">Player treemap</button>
               <button type="button" class="view" data-view="situation" data-name="shots.views.situation">Situation matrix</button>
@@ -484,7 +513,7 @@
                         <option value="xGC">xGC — Expected goals against</option>
                       </select>
                     </label>
-                    <div class="field timing-gw-only" id="ss-timing-gw-wrap" data-name="ss.shots.controls.timing_gw">
+                    <div class="field timing-gw-only" id="ss-timing-gw-wrap" data-name="ss.shots.controls.gw">
                       <span>Gameweeks</span>
                       <div class="timing-gw" id="ss-timing-gw">
                         <span class="timing-gw-label" id="ss-timing-gw-label">GW 1–38</span>
@@ -553,7 +582,7 @@
                   <option value="A">Assists (A · CC)</option>
                   <option value="xGI">Expected involvement (xGI · xG)</option>
                   <option value="DefCon">Defensive contributions (DC · CS)</option>
-                  <option value="BigChance">Big chances (BCT · BCS · BCM)</option>
+                  <option value="BigChance">Big chances (BCT_xg · BCM_sf · BCC_sf)</option>
                 </select>
               </label>
               <label class="fpl-map-field" data-name="fpl_treemap.controls.sort">
@@ -790,6 +819,61 @@
           </div>
         </section>
 
+        <section class="page" id="page-insights-player-comparison" hidden>
+          <div class="page-head">
+            <div class="name-row" data-name="insights.player_comparison.title"><h1>Player comparison</h1></div>
+            <p class="lede">Compare 2–8 players. Table: any metrics (grouped Threat / Creativity / Defensive / Additional). Spider: up to 8 metrics. Includes SofaScore SiB / BCC / BCM / BCT_xg.</p>
+          </div>
+          <div class="perf" id="pcomp-root">
+            <section class="perf-controls" aria-label="Player comparison filters" data-name="player_comparison.controls">
+              <label class="perf-field" data-name="player_comparison.controls.season">
+                <span>Season</span>
+                <select id="pcomp-season"></select>
+              </label>
+              <div class="perf-field perf-gw" data-name="player_comparison.controls.gw">
+                <span id="pcomp-gw-label">GW 1–38</span>
+                <div class="range-2" id="pcomp-gw-range"></div>
+              </div>
+              <div class="perf-field" data-name="player_comparison.controls.venue">
+                <span>Venue</span>
+                <label class="perf-check"><input id="pcomp-venue-h" type="checkbox" checked /> Home</label>
+                <label class="perf-check"><input id="pcomp-venue-a" type="checkbox" checked /> Away</label>
+              </div>
+              <div class="perf-field perf-exclude" data-name="player_comparison.controls.players">
+                <span>Players (2–8)</span>
+                <div class="perf-ms" id="pcomp-player-drop">
+                  <input type="search" id="pcomp-player-search" placeholder="Search players…" autocomplete="off" />
+                  <div class="perf-chips" id="pcomp-player-chips"></div>
+                  <div class="perf-ms-menu" id="pcomp-player-menu" hidden></div>
+                </div>
+              </div>
+              <div class="perf-field fpl-map-extra" data-name="player_comparison.controls.metrics">
+                <span>Metrics <small style="color:var(--muted);font-weight:500">(spider max 8)</small></span>
+                <div class="perf-ms" id="pcomp-metric-drop">
+                  <button type="button" class="ms-btn" id="pcomp-metric-btn">Metrics</button>
+                  <div class="perf-ms-menu" id="pcomp-metric-menu" hidden></div>
+                </div>
+              </div>
+              <label class="perf-field perf-check" data-name="player_comparison.controls.per90">
+                <input id="pcomp-per90" type="checkbox" />
+                <span>Per 90</span>
+              </label>
+              <div class="perf-field pcomp-views" data-name="player_comparison.controls.view">
+                <span>View</span>
+                <button type="button" class="group-chip on" id="pcomp-view-table">Table</button>
+                <button type="button" class="group-chip" id="pcomp-view-spider">Spider</button>
+              </div>
+            </section>
+            <p class="perf-status" id="pcomp-status" data-name="player_comparison.status"></p>
+            <div id="pcomp-table-wrap" class="pcomp-panel" data-name="player_comparison.table"></div>
+            <div id="pcomp-spider" class="pcomp-panel perf-chart" hidden role="img" aria-label="Player comparison spider" data-name="player_comparison.spider"></div>
+            <div class="fpl-map-tip" id="pcomp-tip" hidden></div>
+            <div class="chart-dl-row">
+              <button type="button" class="chart-dl" id="pcomp-chart-dl" data-name="player_comparison.export">Download chart</button>
+            </div>
+          </div>
+        </section>
+
         <section class="page" id="page-insights-finishing" hidden>
           <div class="page-head">
             <div class="name-row" data-name="insights.finishing.title"><h1>Finishing</h1></div>
@@ -841,12 +925,13 @@
           </div>
         </section>
 
-        <section class="page" id="page-insights-team-sides" hidden>
+        <section class="page is-redacted" id="page-insights-team-sides" hidden>
           <div class="page-head">
             <div class="name-row" data-name="insights.team_sides.title"><h1>Team shot sides</h1></div>
+            <p class="page-redacted-banner">Redacted — Understat-only L/C/R pitches. Use SofaScore sides instead. Page kept for reference; content is dimmed.</p>
             <p class="lede">Where shots are taken and conceded — Left, Center, Right — from Understat pitch coordinates. Spot dominant and weak channels in attack and defence.</p>
           </div>
-          <div class="side-ch" id="side-root">
+          <div class="side-ch page-body-redact" id="side-root">
             <section class="perf-controls" aria-label="Team side filters" data-name="team_sides.controls">
               <label class="perf-field" data-name="team_sides.controls.season">
                 <span>Season</span>
@@ -1174,20 +1259,22 @@
     </aside>
   </div>
   <script src="./vendor/d3.min.js"></script>
-  <script src="./dual-range.js?v=1"></script>
+  <script src="./dual-range.js?v=3"></script>
   <script src="./chart-export.js?v=10"></script>
   <script src="./team-colors.js?v=4"></script>
   <script src="./understat-shots.js?v=22"></script>
-  <script src="./sofascore-shots.js?v=3"></script>
-  <script src="./fpl-treemap.js?v=17"></script>
-  <script src="./player-performance.js?v=23"></script>
-  <script src="./team-performance.js?v=1"></script>
+  <script src="./sofascore-shots.js?v=4"></script>
+  <script src="./fpl-treemap.js?v=19"></script>
+  <script src="./player-performance.js?v=25"></script>
+  <script src="./team-performance.js?v=3"></script>
+  <script src="./player-comparison.js?v=4"></script>
   <script src="./finishing.js?v=5"></script>
   <script src="./team-sides.js?v=9"></script>
   <script src="./sofascore-sides.js?v=1"></script>
   <script src="./fixture-proof.js?v=4"></script>
-  <script src="./gw-review.js?v=13"></script>
+  <script src="./fixtures-fdr.js?v=4"></script>
+  <script src="./gw-review.js?v=14"></script>
   <script src="./gw-fdr.js?v=13"></script>
-  <script type="module" src="./app.js?v=26"></script>
+  <script type="module" src="./app.js?v=29"></script>
 </body>
 </html>

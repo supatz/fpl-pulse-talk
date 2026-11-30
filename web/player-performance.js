@@ -21,16 +21,15 @@
     { id: "Sh", field: "Sh", short: "Sh", name: "Shots", digits: 0 },
     { id: "SoT", field: "SoT", short: "SoT", name: "Shots on target", digits: 0 },
     { id: "TiB", field: "TiB", short: "TiB", name: "Touches in box", digits: 0 },
-    { id: "SiB", field: "SiB", short: "SiB", name: "Shots in box (US)", digits: 0 },
-    { id: "BCC", field: "BCC", short: "BCC", name: "Big chances created (US)", digits: 0 },
-    { id: "BCT", field: "BCT", short: "BCT", name: "Big chances taken (US)", digits: 0 },
-    { id: "BCS", field: "BCS", short: "BCS", name: "Big chances scored (US)", digits: 0 },
-    { id: "BCM", field: "BCM", short: "BCM", name: "Big chances missed (US)", digits: 0 },
+    { id: "SiB_sf", field: "SiB_sf", short: "SiB_sf", name: "Shots in box (SofaScore)", digits: 0, source: "SofaScore" },
+    { id: "BCC_sf", field: "BCC_sf", short: "BCC_sf", name: "Big chances created (SofaScore)", digits: 0, source: "SofaScore" },
+    { id: "BCM_sf", field: "BCM_sf", short: "BCM_sf", name: "Big chances missed (SofaScore)", digits: 0, source: "SofaScore" },
+    { id: "BCT_xg", field: "BCT_xg", short: "BCT_xg", name: "Big chances taken proxy (SofaScore xG > 0.3)", digits: 0, source: "SofaScore" },
   ];
   const METRIC_BY_ID = Object.fromEntries(METRICS.map((m) => [m.id, m]));
   const SUM_FIELDS = [
     "G", "A", "xG", "xA", "xGI", "DefCon", "cs", "GC", "xGC", "xGOT", "CC", "npxG", "Sh", "SoT", "TiB", "SiB",
-    "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf",
+    "BCC", "BCT", "BCS", "BCM", "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg",
   ];
 
   const state = {

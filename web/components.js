@@ -1,4 +1,4 @@
-import { METRICS, METRIC_GROUP_LABELS, STORAGE_KEY, MIN_MINS_OPTIONS } from "./registry.js";
+import { METRICS, METRIC_GROUP_LABELS, STORAGE_KEY, MIN_MINS_OPTIONS, formatMetricTip } from "./registry.js";
 
 const tipEl = () => document.getElementById("tooltip");
 
@@ -157,36 +157,99 @@ export function renderFixtureCards(el, fixtures, { competition = "Premier League
   }
   shown.forEach((f) => {
     const card = document.createElement("article");
-    card.className = "fx-card";
+    const ph = Number(f.pred_home);
+    const pa = Number(f.pred_away);
+    const tot = (Number.isFinite(ph) ? ph : 0) + (Number.isFinite(pa) ? pa : 0);
+    const tone = cardTone(ph, pa, tot);
+    card.className = `fx-card ${tone.cardClass}`;
     card.id = f.id;
     card.classList.add("skip-dot");
     const when = f.kickoff_utc
       ? new Date(f.kickoff_utc).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
       : "TBD";
+    const tip = f.model_xg
+      ? "Predicted xG from the Opta FDR model (attack × defensive vulnerability + venue)."
+      : "Predicted xG: 0.5 × (team xGf + opponent xGa), home × 1.08";
     card.innerHTML = `
       <header>
         <span class="fx-comp">${f.competition} · GW${f.gw ?? "—"}</span>
         <time data-tip="Kickoff (UTC stored, shown in your timezone)">${when}</time>
       </header>
+      <div class="fx-badges">${tone.badges
+        .map((b) => `<span class="fx-badge ${b.cls}" title="${b.title}">${b.label}</span>`)
+        .join("")}</div>
       <div class="fx-sides">
-        ${side(f, "home")}
-        <div class="fx-score" data-tip="Predicted xG: 0.5 × (team xGf + opponent xGa), home × 1.08">
-          <b>${fmt(f.pred_home, "2dp")}</b><span>pred xG</span><b>${fmt(f.pred_away, "2dp")}</b>
+        ${side(f, "home", tone)}
+        <div class="fx-score ${tone.scoreClass}" data-tip="${tip}">
+          <b class="fx-xg fx-xg-home">${fmt(f.pred_home, "2dp")}</b>
+          <span class="fx-score-label">pred xG</span>
+          <b class="fx-xg fx-xg-away">${fmt(f.pred_away, "2dp")}</b>
+          <span class="fx-total">Σ ${tot ? tot.toFixed(1) : "—"}</span>
         </div>
-        ${side(f, "away")}
+        ${side(f, "away", tone)}
       </div>`;
     host.appendChild(card);
   });
   decorateNames(host);
 }
 
-function side(f, which) {
+/** Colour / badge insights for high-xG games and CS leans. */
+function cardTone(ph, pa, tot) {
+  const badges = [];
+  let cardClass = "fx-card--mid";
+  let scoreClass = "fx-score--mid";
+  if (Number.isFinite(tot) && tot >= 3.0) {
+    cardClass = "fx-card--open";
+    scoreClass = "fx-score--open";
+    badges.push({ label: "High xG", cls: "fx-badge--open", title: "Combined predicted xG ≥ 3.0" });
+  } else if (Number.isFinite(tot) && tot > 0 && tot <= 2.0) {
+    cardClass = "fx-card--tight";
+    scoreClass = "fx-score--tight";
+    badges.push({ label: "Tight", cls: "fx-badge--tight", title: "Combined predicted xG ≤ 2.0" });
+  }
+  const homeCs = Number.isFinite(pa) && pa <= 0.85;
+  const awayCs = Number.isFinite(ph) && ph <= 0.85;
+  if (homeCs) {
+    badges.push({ label: "CS lean H", cls: "fx-badge--cs", title: "Away predicted xG ≤ 0.85 — home clean-sheet lean" });
+  }
+  if (awayCs) {
+    badges.push({ label: "CS lean A", cls: "fx-badge--cs", title: "Home predicted xG ≤ 0.85 — away clean-sheet lean" });
+  }
+  if (Number.isFinite(ph) && ph >= 1.7) {
+    badges.push({ label: "Home attack", cls: "fx-badge--atk", title: "Home predicted xG ≥ 1.7" });
+  }
+  if (Number.isFinite(pa) && pa >= 1.7) {
+    badges.push({ label: "Away attack", cls: "fx-badge--atk", title: "Away predicted xG ≥ 1.7" });
+  }
+  return {
+    cardClass,
+    scoreClass,
+    badges,
+    homeThreat: Number.isFinite(ph) && ph >= 1.5,
+    awayThreat: Number.isFinite(pa) && pa >= 1.5,
+    homeCs,
+    awayCs,
+  };
+}
+
+function side(f, which, tone = {}) {
   const name = f[which];
   const star = f[`${which}_star`];
   const gf = f[`${which}_gf`];
   const ga = f[`${which}_ga`];
   const est = f[`estimate_${which}`];
-  return `<div class="fx-team">
+  const isHome = which === "home";
+  const threat = isHome ? tone.homeThreat : tone.awayThreat;
+  const cs = isHome ? tone.homeCs : tone.awayCs;
+  const sideCls = [
+    "fx-team",
+    isHome ? "fx-team--home" : "fx-team--away",
+    threat ? "is-threat" : "",
+    cs ? "is-cs" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `<div class="${sideCls}">
     <strong>${name || "—"}</strong>
     ${est ? `<em class="est" data-tip="Limited sample (promoted or missing xG) — treat as an estimate">est.</em>` : ""}
     <span class="fx-star" data-tip="Standout attacker by last-5 xGI">${star || "—"}</span>
@@ -247,7 +310,7 @@ const SUM_FIELDS = [
   "Sv", "GC", "xGOTf", "xGP", "Tkl", "CBI", "DefCon", "npxG", "F3", "Dr", "YC",
   "Aer", "Clr", "Int", "Blk", "Rec", "SiB", "SvIB", "HC", "SW", "Cr", "SPxG", "PS",
   "USMin", "USxG", "USxA", "USnpxG", "USxGC", "USxGB", "USSh", "USKP", "BCC", "BCT", "BCS", "BCM",
-  "BCC_sf", "BCM_sf", "SiB_sf",
+  "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg",
 ];
 
 const UNDERSTAT_RATE_FIELDS = new Set(["USxG", "USxA", "USnpxG", "USxGC", "USxGB", "USSh", "USKP", "BCC", "BCT", "BCS", "BCM", "SiB"]);
@@ -807,7 +870,7 @@ export function makeTable(cfg) {
     costMin: persisted.costMin,
     costMax: persisted.costMax,
     currentOnly: true,
-    groups: persisted.groups || [],
+    groups: (persisted.groups || []).filter((g) => !(cfg.hiddenMetricGroups || []).includes(g)),
     positions: cfg.positions,
     roster: cfg.roster,
   };
@@ -911,10 +974,15 @@ export function makeTable(cfg) {
 
   function columns() {
     const cols = [...(cfg.columns || [])];
-    if (!cfg.metricGroups) return cols;
+    if (!cfg.metricGroups) return cols.filter((c) => view === "teams" || !METRICS[c]?.hidden);
     for (const key of state.groups || []) {
+      if ((cfg.hiddenMetricGroups || []).includes(key)) continue;
       const extra = cfg.metricGroups[key];
-      if (extra) cols.push(...extra.filter((c) => !cols.includes(c)));
+      if (extra) {
+        cols.push(
+          ...extra.filter((c) => !cols.includes(c) && (view === "teams" || !METRICS[c]?.hidden))
+        );
+      }
     }
     return cols;
   }
@@ -974,7 +1042,7 @@ export function makeTable(cfg) {
       const th = document.createElement("th");
       th.dataset.key = key;
       th.dataset.name = `${view}.col.${key}`;
-      th.dataset.tip = m.tip;
+      th.dataset.tip = formatMetricTip(key, view);
       const secClass = sectionClassFor(key);
       const sticky = key === stickyKey ? "sticky" : "";
       th.className = [state.sort === key ? `sorted ${state.dir}` : "", secClass, sticky].filter(Boolean).join(" ");
@@ -1209,7 +1277,8 @@ function per90Control(state, name, render) {
 }
 
 function metricGroupControl(state, cfg, name, render) {
-  const groups = Object.keys(cfg.metricGroups || {});
+  const hidden = new Set(cfg.hiddenMetricGroups || []);
+  const groups = Object.keys(cfg.metricGroups || {}).filter((key) => !hidden.has(key));
   const box = document.createElement("div");
   box.className = "ctrl metric-groups";
   box.dataset.name = name;

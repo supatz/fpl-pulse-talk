@@ -82,6 +82,39 @@ def _player_map() -> pl.DataFrame:
     )
 
 
+def _match_bridge() -> pl.DataFrame:
+    path = MAPS_DIR / "match_map.csv"
+    if not path.exists():
+        return pl.DataFrame()
+    m = pl.read_csv(path)
+    if m.is_empty() or "sofascore_event_id" not in m.columns or "gw" not in m.columns:
+        return pl.DataFrame()
+    return m.select(
+        pl.col("sofascore_event_id").cast(pl.Utf8).alias("event_id"),
+        pl.col("season").cast(pl.Utf8) if "season" in m.columns else pl.lit(None).alias("season"),
+        pl.col("gw").cast(pl.Int64),
+    ).unique(subset=["event_id"])
+
+
+def _fpl_minutes_by_gw(fpl_seasons: list[str]) -> pl.DataFrame:
+    parts = []
+    for season in fpl_seasons:
+        path = PL_MERGE_MASTER_DIR / "player_match" / f"season={season}" / "part.parquet"
+        if path.exists():
+            parts.append(pl.read_parquet(path))
+    if not parts:
+        return pl.DataFrame()
+    merged = pl.concat(parts, how="diagonal_relaxed")
+    cols = set(merged.columns)
+    if "gw" not in cols or "player_code" not in cols:
+        return pl.DataFrame()
+    return (
+        merged.group_by("season", "team_code", "player_code", "gw")
+        .agg(pl.col("minutes").sum().alias("minutes"))
+        .filter(pl.col("gw").is_not_null())
+    )
+
+
 def build_shot_treemap_serving(*, fpl_seasons: list[str] | None = None, top_players: int = 12) -> dict:
     fpl_seasons = fpl_seasons or list(SEASONS.keys())
     shots = read_master("shot", fpl_seasons)
@@ -291,8 +324,129 @@ def build_shot_treemap_serving(*, fpl_seasons: list[str] | None = None, top_play
             }
         )
 
+    # Compact GW-filterable shot rows + player minutes/xA for client-side windowing.
+    bridge = _match_bridge()
+    shot_events: list[dict] = []
+    player_gw: list[dict] = []
+    gw_meta: dict[str, dict] = {}
+    if bridge.height:
+        sg = (
+            s.with_columns(pl.col("event_id").cast(pl.Utf8))
+            .join(bridge.drop("season"), on="event_id", how="inner")
+            .filter(pl.col("gw").is_not_null())
+        )
+        for r in sg.select(
+            "season",
+            "team_code",
+            "gw",
+            "player_id",
+            "player_code",
+            "fpl_web_name",
+            "player_name",
+            "situation",
+            "xg",
+            "is_sot",
+            "is_goal",
+        ).to_dicts():
+            shot_events.append(
+                {
+                    "s": r["season"],
+                    "tc": int(r["team_code"]),
+                    "gw": int(r["gw"]),
+                    "pid": r["player_id"],
+                    "pc": r.get("player_code"),
+                    "pn": r.get("fpl_web_name") or html.unescape(r.get("player_name") or "") or None,
+                    "sit": r.get("situation"),
+                    "xg": _round(r.get("xg") or 0),
+                    "sot": 1 if r.get("is_sot") else 0,
+                    "g": 1 if r.get("is_goal") else 0,
+                    "ag": 0,
+                }
+            )
+        against_gw = (
+            s.select(
+                "season",
+                "situation",
+                "xg",
+                "is_sot",
+                "is_goal",
+                "event_id",
+                pl.col("opponent_id").cast(pl.Utf8).alias("team_id"),
+            )
+            .with_columns(pl.col("event_id").cast(pl.Utf8))
+            .join(team_map, on="team_id", how="left")
+            .filter(pl.col("team_code").is_not_null())
+            .join(bridge.drop("season"), on="event_id", how="inner")
+            .filter(pl.col("gw").is_not_null())
+        )
+        for r in against_gw.select("season", "team_code", "gw", "situation", "xg", "is_sot").to_dicts():
+            shot_events.append(
+                {
+                    "s": r["season"],
+                    "tc": int(r["team_code"]),
+                    "gw": int(r["gw"]),
+                    "pid": None,
+                    "pc": None,
+                    "pn": None,
+                    "sit": r.get("situation"),
+                    "xg": _round(r.get("xg") or 0),
+                    "sot": 1 if r.get("is_sot") else 0,
+                    "g": 0,
+                    "ag": 1,
+                }
+            )
+
+        mins_gw = _fpl_minutes_by_gw(fpl_seasons)
+        if lineups.height:
+            lu_gw = (
+                lineups.with_columns(
+                    pl.col("player_id").cast(pl.Utf8),
+                    pl.col("team_id").cast(pl.Utf8),
+                    pl.col("event_id").cast(pl.Utf8),
+                )
+                .join(team_map, on="team_id", how="left")
+                .filter(pl.col("team_code").is_not_null())
+                .join(bridge.drop("season"), on="event_id", how="inner")
+                .filter(pl.col("gw").is_not_null())
+                .join(identity, on="player_id", how="left")
+                .group_by(["season", "team_code", "player_id", "player_code", "fpl_web_name", "player_name", "gw"])
+                .agg(
+                    pl.col("minutes").sum().alias("minutes_ss"),
+                    pl.col("expected_assists").sum().alias("xa"),
+                )
+            )
+            if mins_gw.height:
+                lu_gw = lu_gw.join(mins_gw, on=["season", "team_code", "player_code", "gw"], how="left")
+                lu_gw = lu_gw.with_columns(pl.coalesce("minutes", "minutes_ss").alias("minutes"))
+            else:
+                lu_gw = lu_gw.with_columns(pl.col("minutes_ss").alias("minutes"))
+            for r in lu_gw.to_dicts():
+                player_gw.append(
+                    {
+                        "s": r["season"],
+                        "tc": int(r["team_code"]),
+                        "gw": int(r["gw"]),
+                        "pid": r["player_id"],
+                        "pc": r.get("player_code"),
+                        "pn": r.get("fpl_web_name") or html.unescape(r.get("player_name") or "") or None,
+                        "m": _round(r.get("minutes"), 1),
+                        "xa": _round(r.get("xa")),
+                    }
+                )
+
+        for season in sorted({t["season"] for t in teams_out}):
+            gws = sorted({int(e["gw"]) for e in shot_events if e["s"] == season})
+            if not gws:
+                continue
+            gw_meta[season] = {
+                "min": min(gws),
+                "max": max(gws),
+                "default_from": min(gws),
+                "default_to": max(gws),
+            }
+
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "source": "sofascore.com",
         "built_at_utc": now_utc(),
         "default_season": "2026-2027" if "2026-2027" in (fpl_seasons or []) else (fpl_seasons[-1] if fpl_seasons else None),
@@ -306,12 +460,16 @@ def build_shot_treemap_serving(*, fpl_seasons: list[str] | None = None, top_play
         },
         "situation_order": situations,
         "last_action_group_order": [],
+        "gw_meta": gw_meta,
+        "shot_events": shot_events,
+        "player_gw": player_gw,
         "notes": {
             "source": "Shot model metrics from SofaScore (not Understat / Opta / FPL expected_goals).",
             "sot": "On target = goal + save + post. Own goals excluded.",
             "xa": "xA_sf is lineup expectedAssists (match totals), not per-shot assister.",
             "per90_player": "Player per-90 prefers FPL/Opta Premier League minutes after player_code map; unmapped players use SofaScore lineup minutes so they stay on the treemap.",
             "situations": "Native SofaScore situation labels. Penalty shots are only in the penalty slice.",
+            "gw_filter": "shot_events + player_gw power the Gameweeks slider on every SofaScore view.",
         },
         "seasons": sorted({t["season"] for t in teams_out}),
         "teams": teams_out,

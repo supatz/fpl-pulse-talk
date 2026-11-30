@@ -6,7 +6,7 @@ The italic **i** appears only when you hover a named label (not on changing valu
 |---|---|
 | `nav.*` | Sidebar and page links |
 | `nav.collapse` / `nav.topbar` | Collapse control and workspace bar |
-| `nav.insights.players` / `.matches` / `.teams` / `.understat` / `.sofascore` / `.sofascore_sides` / `.fpl_treemap` / `.player_performance` / `.team_performance` | Insights subpages |
+| `nav.insights.players` / `.matches` / `.teams` / `.understat` / `.sofascore` / `.sofascore_sides` / `.fpl_treemap` / `.player_performance` / `.team_performance` / `.player_comparison` | Insights subpages |
 | `home.title` / `home.meta` / `home.jumps` | Home |
 | `fixtures.title` / `fixtures.gwlabel` / `fixtures.controls` | Fixtures heading and GW note |
 | `fixtures.filter.competition` | Fixtures competition (multi-select) |

@@ -40,17 +40,19 @@ Hard-refresh after serving-shape changes. Understat JS/CSS/JSON use `?v=` cache 
 | Route | Notes |
 |---|---|
 | `#home` | Jumps into the rest of the site |
-| `#fixtures` | Current GW cards + ticker |
+| `#fixtures` | Team × GW FDR grid: Upcoming + History (calibrate) GW sliders, header sort (Σ / GW / Team), hide/restore GW columns. Attacking / Defensive / Combined (1–10). Opta `fixtures.fdr_grid`. Coloured next-GW predicted-xG cards. |
 | `#attackers` / `#defenders` / `#gk` | Merged PL player-match. Click a player name for a gameweek drawer of the visible metrics (Total + Per 90). Metric-group buttons stay visible; Understat-only adds xGChain/xGBuildup. Sticky player column + horizontal scroll; Pos as FWD/MID/DEF/GK; filters 2-up under ~860px. |
 | `#teams` | FPL-Core team-match. Attack \| Defence (-A) section band; sticky team column + horizontal scroll; click team → GW drawer. |
 | `#insights-players` / `#insights-matches` | Merged player-match; `#insights-teams` remains FPL team-match |
 | `#insights-understat` | Player treemap + situation / last-action / against. Player drawer = that player’s shot mix; Against is team-only |
-| `#insights-sofascore` | SofaScore treemap + situation / against (situation) / match timing. No last-action or tempo. |
+| `#insights-sofascore` | SofaScore treemap + situation / against (situation) / match timing. GW slider on all views (`shot_events`). No last-action or tempo. |
 | `#insights-sofascore-sides` | SofaScore L/C/R table + dual pitch; Opta spider unchanged. |
 | `#home` | Match Insights, Player Insights, and Team Insights boards (moved from former Insights nav pages) |
-| `#insights-fpl-treemap` | Nested player treemap: Top 10 / All / custom teams; All / MID / ATT / DEF + GK; Per 90 + 45+ mins. Size / sort includes BCC/BCT; Big chances metric group. Extra metrics multi-select for additional tile lines. Top six positive players per team; tooltip only, no drawer. Club colours from `web/team-colors.js` |
-| `#insights-player-performance` | Free X / Y / bubble / sort (incl. GC, xGC, BCC…); sort asc/desc; top 10–40; kit-colour bubbles sized to the on-chart pool; optional trend line; exclude / season / position / GW / Per 90 / 45+. GC/xGC filled in serving from FPL player_gw (outfield Opta match GC is blank). |
-| `#insights-team-performance` | Same scatter controls as Player performances; club rollup from player-match. Position / 45+ filter which players contribute; exclude teams; per 90 uses matches × 90. |
+| `#insights-fpl-treemap` | Nested player treemap. Big chances / extra metrics use SofaScore `BCC_sf`/`BCM_sf`/`SiB_sf`. Top six positive players per team. |
+| `#insights-player-performance` | Free X / Y / bubble / sort; SofaScore SiB/BCC/BCM chips (Understat chips hidden). |
+| `#insights-team-performance` | Same scatter controls as Player performances; club rollup from player-match. |
+| `#insights-player-comparison` | 2–8 players, GW + venue + per 90; table (any # metrics in stable Threat/Creativity/Defensive/Additional bands, reorder within section, max highlighted) + spider (≤8 metrics, group-adjacent axes, hover values). Includes `BCT_xg`. |
+| `#insights-understat` / `#insights-team-sides` | **Redacted** (Understat-only). Prefer SofaScore pages. |
 | `#insights-finishing` | SoT% vs shots/90 scatter (top N by total shots). Bubble = xG/90, colour = club; 2-col tooltip (incl. G/xG). |
 | `#insights-team-sides` | Table cells `value (%)`; sort by value or %. Dual vertical pitches (attack ↑ / concede ↓) with dropdowns above each, L/C/R band stats, six-yard boxes, circles sized by xG; centre Opta spider (xG/CC/BCC/SoT/xG-A/CC-A/BC-A/SoT-A) with ChartExport on table, spider, and pitches. Data: `us_team_side_channels.json` + `teams_gw.json`. |
 | `#gw-fdr` | Future GW outlook. Firewire/Frost/Shield by G vs xGC. Page-wide Last N slider. FDR Pulse heats + verdict. Fixtures: Home vs Away + tags, spider left · metrics right; one Download for all fixtures. |

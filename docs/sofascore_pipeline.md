@@ -14,7 +14,7 @@ Decisions: [`decision_log.md`](./decision_log.md). Dictionary stub: [`sofascore_
 .venv/bin/python build_sofascore.py --force   # bypass JSON caches
 ```
 
-After filling `player_code` on the mapping worksheet, run `--maps-only` then `.venv/bin/python build_serving.py` so `BCC_sf` / `BCM_sf` attach.
+After filling `player_code` on the mapping worksheet, run `--maps-only` then `.venv/bin/python build_serving.py` so `BCC_sf` / `BCM_sf` / `SiB_sf` / `BCT_xg` attach.
 
 `scripts/refresh.sh` runs SofaScore **after** FPL serving. If SofaScore fails, FPL + Understat serving still complete.
 
@@ -43,7 +43,9 @@ Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often retu
 | `#insights-sofascore` | `ss_shot_treemap.json`, `ss_team_timing.json` | Treemap, situation, against (situation only), timing. No last-action / tempo. |
 | `#insights-sofascore-sides` | `ss_team_side_channels.json` | Table + dual pitch. Spider remains Opta. |
 
-Player tables: optional group **SofaScore only** (`BCC_sf`, `BCM_sf`, `SiB_sf`). Values are native SofaScore lineup big chances after `player_code` map. Null only when that player is still unmapped — never filled with 0. Unmapped shooters still appear on SofaScore treemap (SofaScore name; minutes from lineups). No `BCS_sf` / `BCT_sf` (SofaScore does not publish scored or taken).
+Player tables: optional group **SofaScore only** (`BCC_sf`, `BCM_sf`, `SiB_sf`, `BCT_xg`). `BCC_sf`/`BCM_sf` are native lineup big chances; `SiB_sf` from shot zones; **`BCT_xg`** = shots with xG > 0.3 (proxy tip on hover). Null only when that player is still unmapped — never filled with 0. Unmapped shooters still appear on SofaScore treemap. No native `BCS_sf` / `BCT_sf`. Lineup normalize prefers singular `keyPass` (not used on site).
+
+`ss_shot_treemap.json` schema v2 adds `gw_meta`, `shot_events`, and `player_gw` so `#insights-sofascore` can GW-filter treemap / situation / against (timing already had its own GW slices).
 
 ## Identity and honesty
 

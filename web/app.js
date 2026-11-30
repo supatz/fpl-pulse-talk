@@ -1,4 +1,4 @@
-import { FDR_URL, INSIGHT_WINDOWS, VIEWS } from "./registry.js?v=14";
+import { INSIGHT_WINDOWS, VIEWS } from "./registry.js?v=16";
 import {
   aggregatePlayers,
   aggregateTeamRows,
@@ -18,7 +18,7 @@ import {
   renderMatchBoard,
   renderTicker,
   saveState,
-} from "./components.js?v=18";
+} from "./components.js?v=20";
 import { bindPlayerDrawer, openPlayerDrawer } from "./player-drawer.js?v=6";
 import { openTeamDrawer } from "./team-drawer.js?v=1";
 
@@ -37,6 +37,7 @@ const PAGES = [
   "insights-fpl-treemap",
   "insights-player-performance",
   "insights-team-performance",
+  "insights-player-comparison",
   "insights-finishing",
   "insights-team-sides",
   "insights-fixture-proof",
@@ -51,6 +52,7 @@ const INSIGHT_PAGES = [
   "insights-fpl-treemap",
   "insights-player-performance",
   "insights-team-performance",
+  "insights-player-comparison",
   "insights-finishing",
   "insights-team-sides",
   "insights-fixture-proof",
@@ -84,8 +86,9 @@ const PAGE_TITLES = {
   "insights-fpl-treemap": "Insights · FPL treemap",
   "insights-player-performance": "Insights · Player performances",
   "insights-team-performance": "Insights · Team performances",
+  "insights-player-comparison": "Insights · Player comparison",
   "insights-finishing": "Insights · Finishing",
-  "insights-team-sides": "Insights · Team shot sides",
+  "insights-team-sides": "Insights · Team shot sides (redacted)",
   "insights-fixture-proof": "Insights · Fixture Proof",
   teams: "Teams",
   chips: "Chips",
@@ -186,6 +189,16 @@ function showPage(id) {
       } catch (err) {
         const status = document.getElementById("tperf-status");
         if (status) status.textContent = `Team performances failed to start: ${err.message}`;
+      }
+    });
+  }
+  if (page === "insights-player-comparison") {
+    requestAnimationFrame(() => {
+      try {
+        window.initPlayerComparison?.();
+      } catch (err) {
+        const status = document.getElementById("pcomp-status");
+        if (status) status.textContent = `Player comparison failed to start: ${err.message}`;
       }
     });
   }
@@ -317,7 +330,7 @@ function renderHome() {
     { name: "home.jump.matches", href: "#home-match-insights", kicker: "Home", title: "Match Insights", value: "Latest GW", meta: "Finished PL boards" },
     { name: "home.jump.players", href: "#home-player-insights", kicker: "Home", title: "Player Insights", value: "Last N GW", meta: "xGI · finishing · quiet" },
     { name: "home.jump.teamins", href: "#home-team-insights", kicker: "Home", title: "Team Insights", value: "Form lists", meta: "Attack · defence · over/under" },
-    { name: "home.jump.fixtures", href: "#fixtures", kicker: "Next", title: "Fixtures", value: meta.upcoming_gw != null ? `GW ${meta.upcoming_gw}` : "—", meta: "One gameweek of cards" },
+    { name: "home.jump.fixtures", href: "#fixtures", kicker: "Next", title: "Fixtures", value: meta.upcoming_gw != null ? `GW ${meta.upcoming_gw}` : "—", meta: "FDR grid · next 6 GWs" },
     { name: "home.jump.attackers", href: "#attackers", kicker: "Players", title: "Attackers", value: "MID + FWD", meta: "xGI and creation" },
     { name: "home.jump.teams", href: "#teams", kicker: "Clubs", title: "Teams", value: "Table + GW drawer", meta: "For / against (-A)" },
   ]);
@@ -325,14 +338,14 @@ function renderHome() {
 
 function renderFixtures() {
   const fx = DATA.fixtures || {};
+  if (typeof window.renderFixturesFdrGrid === "function") {
+    window.renderFixturesFdrGrid(fx);
+  }
   const host = document.getElementById("fixtures-cards");
-  const bar = document.getElementById("fixtures-comp-host");
-  if (bar) bar.replaceChildren(); // competition picker removed — site is PL-only
-  const upcoming = (fx.upcoming || []).filter((f) => !f.competition || f.competition === "Premier League");
-  renderFixtureCards(host, upcoming, { competition: "Premier League" });
-  renderTicker("fixtures-ticker", fx.ticker);
-  const link = document.getElementById("fdr-link");
-  if (link) link.href = fx.fdr_url || FDR_URL;
+  if (host) {
+    const upcoming = (fx.upcoming || []).filter((f) => !f.competition || f.competition === "Premier League");
+    renderFixtureCards(host, upcoming, { competition: "Premier League" });
+  }
 }
 
 function renderPlayerView(key) {

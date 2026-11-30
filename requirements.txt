@@ -1,5 +1,7 @@
 polars>=1.20
 pyarrow>=17
+numpy>=1.26
+scipy>=1.11
 pytest>=8
 rapidfuzz>=3.9
 understatapi>=0.7.1

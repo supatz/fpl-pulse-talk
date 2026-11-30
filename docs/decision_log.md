@@ -16,24 +16,29 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | Topic | Choice |
 |---|---|
 | SofaScore stack | Parallel to Understat. Do not edit Understat ingest, PL-merge `us_*`, `#insights-understat`, `#insights-team-sides`, or `web/understat-shots.*`. New parquet `ss_*`, site `*_sf`. Never average or fill from Understat/Opta. Maps live in `data/sofascore/maps/` (not `data/pl_merge/`). |
-| SofaScore big chances | Native lineup `bigChancesCreated` / `bigChancesMissed` only. No `BCS_sf` / `BCT_sf` — SofaScore does not publish scored or taken (and shots have no big-chance flag). Do not rebuild from xG > 0.27. Player chips `BCC_sf` / `BCM_sf` / `SiB_sf`. Null when unmapped — never 0 as a stand-in. Existing BCC/BCT/BCS/BCM stay Understat. |
+| SofaScore big chances | Native lineup `bigChancesCreated` / `bigChancesMissed` only. No `BCS_sf` / `BCT_sf`. Player chips `BCC_sf` / `BCM_sf` / `SiB_sf` plus proxy **`BCT_xg`** = SofaScore shots with **xG > 0.3** (tooltip states this). Null when unmapped — never 0 as a stand-in. Existing BCC/BCT/BCS/BCM stay Understat. |
 | SofaScore player map | Auto-map unique club names (exact / last+initial / extra FPL surnames / same name tokens / fuzzy≥95). Duplicate FPL season rows do not block a unique `player_code`. Unmapped players stay on SofaScore visuals. Worksheet `suggested_player_code` is accepted as override when reviewed. |
-| SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing) and `#insights-sofascore-sides`. Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). |
+| SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing) and `#insights-sofascore-sides`. GW slider on every SofaScore explore view (from `shot_events` / `player_gw`). Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). |
+| Dual-range slider | Pointer-driven custom control (`web/dual-range.js`): visible thumbs are the hit targets (no native `<input type="range">` for drag). Same `mountDualRange` API for GW/price filters sitewide. |
 | Site competition | **Premier League only** across the site. Serving (`teams_gw`, fixtures upcoming, player merge) and UI aggregations drop cups / Europe / friendlies. No competition picker. |
 | Teams table sections | Teams table columns are ordered Attack then Defence (-A), with a section band and tinted cells (`col-attack` / `col-defend`). |
 | GW FDR | `#gw-fdr`. **Firewire** = top-7 **G** vs leaky top-7 xGC; **Frost** = top-7 **G** vs top-4 elite defence; **Shield** = bottom-7 **G** vs top-7 tight defence. Page-wide **Last N** slider. Fixture cards: **Home vs Away** + tags on top, spider left · metrics right. Single Download exports all fixtures at 1080px. |
+| Fixtures FDR grid | `#fixtures`. Upcoming GW dual-range (default first 6) + **History** dual-range to refit FDR from finished current-season xG. Sort via headers (Team / Σ / GW); × hides a GW. Views: Attacking / Defensive / **Combined**. Vibrant 1–10 chips. No external FDR link. |
 | GW Review export | `#gw-review` downloads use fixed **1080** width with min **9:15** height; content **fills width** (no side letterboxing). Capture always uses an off-screen desktop layout (`gwrev-export--phone`) so phone `@media` collapse does not drive pixels. Header/footer type is large enough to read full-screen on a phone. |
 | Mobile tables / filters | Data tables keep horizontal scroll; sticky **one** identity column (player or team). Pos cells show `FWD`/`MID`/`DEF`/`GK`. Compact 2-col filter grid under ~860px. No always-on right-edge fade overlay (it painted over mid-table columns). |
 | Social export scale | ChartExport uses fixed `EXPORT_SCALE = 3` (not `devicePixelRatio`) so laptop and phone downloads share the same pixel recipe. |
 | Merged site | Player pages read Premier League `master/pl_merge/player_match`. FPL/Opta and Understat measures remain separately labeled; never average or silently coalesce them. |
-| Metric precedence | When FPL-Core has the same player metric, the site shows FPL-Core only. Hide duplicate US minutes/xG/xA/npxG/shots/key passes; retain Understat-only xGChain/xGBuildup, BCC/BCT/BCS/BCM (xG > 0.27), and Understat-native insight views. |
+| Metric precedence | When FPL-Core has the same player metric, the site shows FPL-Core only. Player big-chance / SiB chips prefer SofaScore (`BCC_sf` / `BCM_sf` / `SiB_sf` / `BCT_xg`). Understat BCC/BCT/BCS/BCM/SiB and US* chain metrics stay in code but are **hidden** (Understat group chip hidden). No `BCT_sf`/`BCS_sf`. |
+| Metric source tips | Every metric header tip ends with `Source: FPL` / `SofaScore` / `Understat` (`formatMetricTip` in `web/registry.js`). |
+| Understat redacted pages | `#insights-understat` and `#insights-team-sides` are marked **Redacted** (banner + dimmed body). Prefer `#insights-sofascore` / `#insights-sofascore-sides`. |
+| Player comparison | `#insights-player-comparison`. 2–8 players, GW + Home/Away + season + per 90. Table: any # metrics in one Threat/Creativity/Defensive/Additional band each (reorder within section), max cell highlighted. Spider: ≤8 metrics, group-adjacent axes + hover values. |
 | Big chance (US) | Shots with `xg > 0.27`. **BCT** = taken (shooter); **BCS** = scored; **BCM** = missed (`BCT = BCS + BCM`); **BCC** = created (`player_assisted`, name→id). Match-level `us_*` → site `BCC`/`BCT`/`BCS`/`BCM`. Site **BCM** is Understat (not Opta `big_chances_missed`, kept as `BCM_opta`). Creativity = BCC; Threat = BCT/BCS/BCM. Per-90 uses Understat minutes. |
 | Site dimensions | FPL owns player identity, team, position, price, GW, and default minutes. Understat player views use curated FPL `player_code` / names; Understat metrics carry `US` / `us_*` labels. |
 | Team identity | Understat teams join FPL `team_code` via `data/understat/maps/team_map.csv` only (no fuzzy team match). |
 | PL merge | Premier League-only identity maps + `master/pl_merge/player_match` in `pipeline/pl_merge/`. This is the player-match source for site serving. |
 | Player map | Curated under `data/pl_merge/maps/player_map.csv`. Fuzzy is a proposal; overrides win. Do not join on season-scoped FPL `player_id`. |
 | Insights → Understat | Same shell (`#insights-understat`). Match timing = shots × FPL GW. Attack tempo = season `attackSpeed` ribbons (`us_team_attack_speed.json`). Standalone `web/understat-shots.html` remains. |
-| FPL treemap | Separate `#insights-fpl-treemap`. Club/player area follow Size / sort. Metric groups include Big chances (BCT · BCS · BCM). Tiles show the metric-pair lines **and** the selected Size / sort value when it is not already in the pair. Optional **Extra metrics** multi-select (G, xG, npxG, xGOT, A, xA, CC, BCC, BCT, DC, CS, SoT, SiB) adds further tile/tooltip lines (capped). BCC/BCT/BCS/BCM available under every metric’s sort list. No drawer. Shares `web/team-colors.js`. |
+| FPL treemap | Separate `#insights-fpl-treemap`. Club/player area follow Size / sort. Big chances group uses SofaScore `BCT_xg` / `BCM_sf` (+ extra `BCC_sf` / `SiB_sf`). Extra metrics multi-select uses SF chips (not Understat). No drawer. Shares `web/team-colors.js`. |
 | Player performances | `#insights-player-performance`. Free X / Y / bubble / sort (incl. GC + xGC). Sort order asc/desc. Bubble size scaled to the displayed top-N pool; fill = kit colours (`teamKitFill`, distinct reds/blues). Optional trend line (OLS on plotted points). GC/xGC from serving (see GC fill rule). Lede stacks Goal threat / Creativity / Defence lines. |
 | Team performances | `#insights-team-performance`. Same scatter controls as Player performances; aggregates FPL-Core `players_matches` by club. Position / 45+ filters which players contribute. CS/GC/xGC take the max per match (not sum across teammates). Per 90 uses matches × 90. |
 | Player GC fill | Opta match `goals_conceded` is GK-only. Serving GC: GK keeps Opta match GC; outfield non-DGW prefers FPL `player_gw.goals_conceded` (on-pitch), else `team_goals_conceded`; DGW outfield uses per-match `team_goals_conceded` to avoid double-counting the GW total. xGC from `player_gw.expected_goals_conceded` (on DGW, stored on first match row only). |
@@ -66,6 +71,94 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | UI rollback | Keep the last two dashboard commits. Ask before going further back. |
 
 ## Chronology
+
+### 2026-11-30 — Fixtures: history GW calibrate, drop external FDR, lively xG cards
+
+**Choice:** Add History (calibrate) dual-range over finished GWs; serve contiguous-window fits on `fdr_grid.history` and rescore client-side. Remove `fixtures.fdr_external` / `fdr_url`. Next-GW cards use Opta model xG when present, with High xG / Tight / CS-lean / attack badges and coloured score pills.
+
+**Why:** Recalibrate difficulty on recent form without leaving the page; external planner redundant; grey-on-grey cards hid goal/CS insight.
+
+**Where:** `pipeline/fixture_difficulty.py`, `build_serving.py`, `web/fixtures-fdr.js`, `web/components.js`, `web/{index,app,styles,registry}.*`, docs.
+
+### 2026-11-30 — Fixtures FDR: header sort, hide GW, vibrant colours
+
+**Choice:** Drop sort dropdowns; click Team / Σ / GW headers to sort (toggle direction). × on a GW header hides that column; hidden GWs restore via chips. Restore saturated FDR palette. Centre Σ/GW headers over fixture cells.
+
+**Why:** Faster sorting and column control without dull fills or misaligned headers.
+
+**Where:** `web/fixtures-fdr.js`, `web/{index,styles}.*`, docs.
+
+### 2026-11-30 — Fixtures FDR: GW filter, sort, muted colours
+
+**Choice:** Serve all remaining assigned GWs; UI defaults to a 6-GW window with dual-range filter. Sort by overall mean FDR in the window, a selected GW, or team name. Soften FDR chip colours (lower-chroma rgba).
+
+**Why:** Users need to narrow the horizon and rank teams by difficulty in that window without harsh fills.
+
+**Where:** `web/fixtures-fdr.js`, `web/{index,styles}.*`, `pipeline/fixture_difficulty.py` (`default_gw_span`), serving, docs.
+
+### 2026-11-30 — Rebuild dual-range as pointer-driven thumbs
+
+**Choice:** Replace stacked native range inputs with a pointer-captured track + two button thumbs. Fill and thumbs share one value→pixel map; dragging uses the visible handle.
+
+**Why:** Invisible native thumbs sat left of the painted handles, so clicking the visible end did nothing.
+
+**Where:** `web/dual-range.js`, `web/styles.css`, `web/understat-shots.css`, cache bust, docs.
+
+### 2026-11-30 — Fixtures page opponent-adjusted FDR grid
+
+**Choice:** Revamp `#fixtures` into a team × next-6-GW difficulty grid. Fit Poisson log-link attack + defensive-vulnerability + venue intercepts on Opta `team_match` xG (two obs per match). Prior: previous completed PL season(s) league home/away xG as weighted venue pseudo-obs (weight 76). FDR = `round_half_up(clamp(5.5 + 4.5 × difficulty / ln(1.4), 1, 10))` with Combined from unrounded components. Serving key `fdr_grid` on `fixtures.json`.
+
+**Why:** Replace external 1–5 ticker strength with a transparent, opponent-adjusted 1–10 scale tied to projected xG for/against.
+
+**Where:** `pipeline/fixture_difficulty.py`, `build_serving.py`, `web/fixtures-fdr.js`, `web/{index,app,styles}.*`, `scripts/backtest_fixture_difficulty.py`, `tests/test_fixture_difficulty.py`, docs.
+
+**Drawbacks / gaps:** Master Opta only has 2025-26 + 2026-27 (no 2024-25). Team-specific venue interactions not enabled (league venue only). Backtest MAE edge over simple blend is small but band direction checks pass.
+
+### 2026-11-30 — Player comparison: 8 players + stable metric sections
+
+**Choice:** Player filter allows 2–8 players. Table always renders one section band per group; new metrics join their existing Threat/Creativity/Defensive/Additional block. Drag/↑↓ reorder only within a section.
+
+**Why:** Appended selections were opening duplicate section headers; users want up to eight players side by side.
+
+**Where:** `web/player-comparison.js`, `web/index.html`, docs.
+
+### 2026-11-30 — Dual-range thumb fix + SofaScore GW on all views
+
+**Choice:** Dual-range paints custom thumbs/fill from one inset pixel map (native thumbs invisible, hit-test only). SofaScore explore GW slider applies to treemap / situation / against / timing via `shot_events` + `player_gw` in `ss_shot_treemap.json` (schema v2).
+
+**Why:** End thumb sat mid-track while fill ran full width (native max/value desync). Users need the same GW window on every SofaScore visual.
+
+**Where:** `web/dual-range.js`, `web/styles.css`, `web/understat-shots.css`, `pipeline/sofascore/shot_treemap.py`, `web/sofascore-shots.js`, serving JSON, docs.
+
+**Drawbacks:** Treemap JSON ~5MB with event rows; match count in a GW window is distinct-GW approximate (not DGW-aware).
+
+### 2026-11-30 — Player comparison: unlimited table metrics + max highlight
+
+**Choice:** Table view allows any number of metrics; the 8-metric cap applies only to the spider. Each table row highlights the cell(s) with the maximum value (ties included).
+
+**Why:** Users want wide table compares without being forced into the spider limit.
+
+**Where:** `web/player-comparison.js`, `web/styles.css`, `web/index.html`, docs.
+
+### 2026-11-30 — BCT_xg proxy, keyPass fix, player comparison UX
+
+**Choice:** Add site chip `BCT_xg` = count of SofaScore shots with xG > 0.3 (tooltip discloses proxy). SofaScore normalize reads singular `keyPass` first (unused on site; similar to CC). Player comparison spider: axes ordered threat→creativity→defensive→additional with hover values; table supports drag/↑↓ metric reorder.
+
+**Why:** SofaScore has no native BCT; xG>0.3 is an explicit proxy. Spider was hard to read without values and mixed groups; users want custom table metric order.
+
+**Where:** `pipeline/sofascore/{normalize,player_metrics,dictionary}.py`, `build_serving.py`, `web/{registry,player-comparison,fpl-treemap,player-performance,team-performance,components,player-drawer,index,styles}.*`, serving JSON, docs.
+
+**Drawbacks:** `BCT_xg` ≠ Understat BCT (different threshold/source); keyPass still not surfaced (kept for future, overlaps CC).
+
+### 2026-11-30 — SofaScore replaces visible Understat chips; Player comparison
+
+**Choice:** Player tables / treemap / performance / GW Review show SofaScore `BCC_sf`/`BCM_sf`/`SiB_sf` instead of Understat BCC/BCM/SiB. Understat-only metrics (incl. BCT/BCS, USxGC/USxGB) stay defined but hidden. Understat + Team shot sides pages marked Redacted. Metric tips append `Source: …`. New `#insights-player-comparison` (2–4 players, ≤8 metrics, table + spider).
+
+**Why:** Understat feed is unavailable; SofaScore has created/missed/SiB only (no taken/scored).
+
+**Where:** `web/registry.js`, `web/components.js`, `web/fpl-treemap.js`, `web/player-performance.js`, `web/team-performance.js`, `web/gw-review.js`, `web/player-comparison.js`, `web/index.html`, `web/app.js`, docs.
+
+**Drawbacks:** BCT/BCS have no SofaScore replacement — omitted from comparison and hidden on tables. Definitions differ from Understat (never coalesced).
 
 ### 2026-11-18 — Remove table scroll-cue overlay
 

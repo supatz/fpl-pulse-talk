@@ -206,7 +206,8 @@ def lineup_player_rows(lineups: dict | None, *, event: dict) -> list[dict]:
                     "big_chances_scored": _stat(
                         stats, "bigChancesScored", "bigChanceScored", "big_chances_scored"
                     ),
-                    "key_passes": _stat(stats, "keyPasses", "key_passes"),
+                    # SofaScore lineups use singular `keyPass` (plural is never present).
+                    "key_passes": _stat(stats, "keyPass", "keyPasses", "key_passes"),
                     "total_shots": _stat(stats, "shots", "totalShots", "onTargetScoringAttempt"),
                     "rating": _stat(stats, "rating"),
                 }

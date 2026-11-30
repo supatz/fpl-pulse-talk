@@ -1,9 +1,10 @@
 /* SofaScore shot explore — treemap + situation + match timing (no last-action / tempo). */
 (() => {
-const DATA_URL = "./data/ss_shot_treemap.json?v=2";
+const DATA_URL = "./data/ss_shot_treemap.json?v=3";
 const TIMING_URL = "./data/ss_team_timing.json?v=1";
 const TEMPO_URL = "./data/ss_missing_tempo.json";
 const TOP_N = 5;
+const TOP_PLAYERS_POOL = 12;
 const TOP_TEAMS = 10;
 const HEADER_H = 42;
 const MIN_FONT = 5;
@@ -63,6 +64,7 @@ const state = {
 const els = {};
 let started = false;
 let eventsBound = false;
+let gwTeamCache = { key: "", teams: [] };
 
 function $(id) {
   return document.getElementById(id);
@@ -209,12 +211,14 @@ function bindEvents() {
       onInput: (a, b) => {
         state.gwFrom = a;
         state.gwTo = b;
+        gwTeamCache.key = "";
         if (els.gwLabel) els.gwLabel.textContent = `GW ${a}–${b}`;
         if (state.teamMode !== "custom") {
           state.teamMode = "preset";
           applyTeamMode();
-        } else if (state.view === "timing") renderTiming();
-        else if (state.view === "tempo") renderTempo();
+        } else {
+          render();
+        }
       },
     });
   }
@@ -357,7 +361,202 @@ function activeSituations() {
 function seasonTeamsAll() {
   if (isTimingView()) return timingTeamsAll();
   if (isTempoView()) return tempoTeamsAll();
+  if (state.data?.shot_events?.length) return aggregateTeamsForGw();
   return (state.data.teams || []).filter((t) => t.season === state.season);
+}
+
+function round3(n) {
+  return Math.round((Number(n) || 0) * 1000) / 1000;
+}
+
+/** Roll shot_events + player_gw into season-shaped team objects for the GW window. */
+function aggregateTeamsForGw() {
+  const key = `${state.season}|${state.gwFrom}|${state.gwTo}`;
+  if (gwTeamCache.key === key) return gwTeamCache.teams;
+  const from = Number(state.gwFrom) || 1;
+  const to = Number(state.gwTo) || 38;
+  const baseByCode = Object.fromEntries(
+    (state.data.teams || [])
+      .filter((t) => t.season === state.season)
+      .map((t) => [String(t.team_code), t])
+  );
+  const teams = {};
+
+  function ensureTeam(tc) {
+    const code = String(tc);
+    if (!teams[code]) {
+      const b = baseByCode[code] || {
+        season: state.season,
+        team_code: Number(tc),
+        team: code,
+        team_short: code,
+      };
+      teams[code] = {
+        season: b.season,
+        team_code: b.team_code,
+        team: b.team,
+        team_short: b.team_short,
+        xg: 0,
+        shots: 0,
+        sot: 0,
+        goals: 0,
+        players: {},
+        by_situation: {},
+        against_situation: {},
+        _gws: new Set(),
+      };
+    }
+    return teams[code];
+  }
+
+  for (const e of state.data.shot_events || []) {
+    if (e.s !== state.season) continue;
+    const gw = Number(e.gw);
+    if (gw < from || gw > to) continue;
+    const t = ensureTeam(e.tc);
+    t._gws.add(gw);
+    const sit = e.sit || "unknown";
+    if (e.ag) {
+      if (!t.against_situation[sit]) {
+        t.against_situation[sit] = { situation: sit, xga: 0, shots_faced: 0, sot_faced: 0 };
+      }
+      const cell = t.against_situation[sit];
+      cell.xga += Number(e.xg) || 0;
+      cell.shots_faced += 1;
+      cell.sot_faced += Number(e.sot) || 0;
+      continue;
+    }
+    t.xg += Number(e.xg) || 0;
+    t.shots += 1;
+    t.sot += Number(e.sot) || 0;
+    t.goals += Number(e.g) || 0;
+    if (!t.by_situation[sit]) t.by_situation[sit] = { situation: sit, xg: 0, shots: 0, sot: 0 };
+    t.by_situation[sit].xg += Number(e.xg) || 0;
+    t.by_situation[sit].shots += 1;
+    t.by_situation[sit].sot += Number(e.sot) || 0;
+    if (!e.pid) continue;
+    if (!t.players[e.pid]) {
+      t.players[e.pid] = {
+        player_id: e.pid,
+        player_code: e.pc,
+        player_name: e.pn,
+        mapped: e.pc != null,
+        xg: 0,
+        shots: 0,
+        sot: 0,
+        goals: 0,
+        minutes: 0,
+        xa: 0,
+        by_situation: {},
+      };
+    }
+    const p = t.players[e.pid];
+    if (e.pn) p.player_name = e.pn;
+    p.xg += Number(e.xg) || 0;
+    p.shots += 1;
+    p.sot += Number(e.sot) || 0;
+    p.goals += Number(e.g) || 0;
+    if (!p.by_situation[sit]) p.by_situation[sit] = { situation: sit, xg: 0, shots: 0, sot: 0 };
+    p.by_situation[sit].xg += Number(e.xg) || 0;
+    p.by_situation[sit].shots += 1;
+    p.by_situation[sit].sot += Number(e.sot) || 0;
+  }
+
+  for (const r of state.data.player_gw || []) {
+    if (r.s !== state.season) continue;
+    const gw = Number(r.gw);
+    if (gw < from || gw > to) continue;
+    const t = ensureTeam(r.tc);
+    t._gws.add(gw);
+    if (!r.pid) continue;
+    if (!t.players[r.pid]) {
+      t.players[r.pid] = {
+        player_id: r.pid,
+        player_code: r.pc,
+        player_name: r.pn,
+        mapped: r.pc != null,
+        xg: 0,
+        shots: 0,
+        sot: 0,
+        goals: 0,
+        minutes: 0,
+        xa: 0,
+        by_situation: {},
+      };
+    }
+    const p = t.players[r.pid];
+    if (r.pn) p.player_name = r.pn;
+    p.minutes += Number(r.m) || 0;
+    p.xa += Number(r.xa) || 0;
+  }
+
+  const out = Object.values(teams).map((t) => {
+    const matches = t._gws.size || null;
+    const players = Object.values(t.players)
+      .map((p) => {
+        const mins = Number(p.minutes) || 0;
+        return {
+          player_id: p.player_id,
+          player_code: p.player_code,
+          player_name: p.player_name,
+          mapped: p.mapped,
+          xg: round3(p.xg),
+          shots: p.shots,
+          sot: p.sot,
+          goals: p.goals,
+          cc: null,
+          cc_xg: null,
+          xa: round3(p.xa),
+          xa_p90: mins > 0 ? round3((p.xa * 90) / mins) : null,
+          minutes: round3(mins),
+          matches,
+          mins_per90: mins > 0 && matches ? round3(mins / matches) : null,
+          xg_p90: mins > 0 ? round3((p.xg * 90) / mins) : null,
+          shots_p90: mins > 0 ? round3((p.shots * 90) / mins) : null,
+          sot_p90: mins > 0 ? round3((p.sot * 90) / mins) : null,
+          by_situation: Object.values(p.by_situation).map((c) => ({
+            situation: c.situation,
+            xg: round3(c.xg),
+            shots: c.shots,
+            sot: c.sot,
+          })),
+          by_last_action_group: [],
+        };
+      })
+      .sort((a, b) => b.xg - a.xg)
+      .slice(0, TOP_PLAYERS_POOL);
+    return {
+      season: t.season,
+      team_code: t.team_code,
+      team: t.team,
+      team_short: t.team_short,
+      matches,
+      xg: round3(t.xg),
+      shots: t.shots,
+      sot: t.sot,
+      goals: t.goals,
+      xg_p90: matches ? round3(t.xg / matches) : null,
+      shots_p90: matches ? round3(t.shots / matches) : null,
+      sot_p90: matches ? round3(t.sot / matches) : null,
+      players,
+      by_situation: Object.values(t.by_situation).map((c) => ({
+        situation: c.situation,
+        xg: round3(c.xg),
+        shots: c.shots,
+        sot: c.sot,
+      })),
+      by_last_action_group: [],
+      against_situation: Object.values(t.against_situation).map((c) => ({
+        situation: c.situation,
+        xga: round3(c.xga),
+        shots_faced: c.shots_faced,
+        sot_faced: c.sot_faced,
+      })),
+      against_last_action_group: [],
+    };
+  });
+  gwTeamCache = { key, teams: out };
+  return out;
 }
 
 function timingTeamsAll() {
@@ -577,9 +776,7 @@ function exportCaption() {
     metrics: shotGloss,
   };
   const metaBits = [state.season];
-  if (state.view === "timing" || state.view === "tempo") {
-    metaBits.push(`GW ${state.gwFrom}–${state.gwTo}`);
-  }
+  metaBits.push(`GW ${state.gwFrom}–${state.gwTo}`);
   if (state.view === "timing") {
     const tm = state.timingMetric;
     metaBits.push(`${tm} = ${TIMING_METRIC_NAMES[tm] || tm}`);
@@ -616,7 +813,7 @@ function setView(view) {
   els.matrix.hidden = treemap || contextOnly;
   if (els.timing) els.timing.hidden = !timingOnly;
   if (els.tempo) els.tempo.hidden = !tempoOnly;
-  if (timingOnly) syncTimingGwRange();
+  syncTimingGwRange();
   if (els.drawer && contextOnly) {
     els.drawer.hidden = true;
     state.drawer = null;
@@ -688,8 +885,8 @@ function renderTreemap() {
   const nAll = seasonTeamsAll().length;
   const sitNote = sitActive ? ` · ${[...sitActive].join(", ")}` : "";
   const presetNote = isAgainstView() ? `bottom ${TOP_TEAMS}` : `top ${TOP_TEAMS}`;
-  els.status.textContent = `Showing ${nodes.length} of ${nAll} teams · ${presetNote} by ${state.season} ${rankMetricLabel()} · ${label}${sitNote}`;
-  els.footnote.textContent = `Sh = shots · SoT = on target. Top / Bottom ${TOP_TEAMS} uses the selected season and metric, and updates as matches are added. Source: Understat · ${state.data.built_at_utc || ""}`;
+  els.status.textContent = `Showing ${nodes.length} of ${nAll} teams · GW ${state.gwFrom}–${state.gwTo} · ${presetNote} by ${rankMetricLabel()} · ${label}${sitNote}`;
+  els.footnote.textContent = `Sh = shots · SoT = on target. Top / Bottom ${TOP_TEAMS} uses the selected season, GW window, and metric. Source: SofaScore · ${state.data.built_at_utc || ""}`;
 
   const width = els.chart.clientWidth || 1000;
   const height = els.chart.clientHeight || 640;
@@ -905,8 +1102,8 @@ function renderLinked(mode) {
 
   const nAll = seasonTeamsAll().length;
   const presetNote = isAgainstView() ? `bottom ${TOP_TEAMS}` : `top ${TOP_TEAMS}`;
-  els.status.textContent = `Showing ${teams.length} of ${nAll} · ${title} · ${against ? mixShortLabel(true) : label} · click rank or mix to link panes`;
-  els.footnote.textContent = `Rank = who leads · Mix = how share breaks down · Detail = absolute values + top players. ${presetNote} by ${state.season} ${rankMetricLabel()}. Source: Understat · ${state.data.built_at_utc || ""}`;
+  els.status.textContent = `Showing ${teams.length} of ${nAll} · GW ${state.gwFrom}–${state.gwTo} · ${title} · ${against ? mixShortLabel(true) : label} · click rank or mix to link panes`;
+  els.footnote.textContent = `Rank = who leads · Mix = how share breaks down · Detail = absolute values + top players. ${presetNote} by ${rankMetricLabel()} in GW ${state.gwFrom}–${state.gwTo}. Source: SofaScore · ${state.data.built_at_utc || ""}`;
 
   if (!teams.length || !cols.length) {
     els.matrix.innerHTML = `<p class="empty">No data for this filter.</p>`;
@@ -1357,7 +1554,8 @@ function fillDefs() {
   body.innerHTML = `
     <div class="def-block"><h3>Teams filter</h3><p>All clubs stay in the pill list. <em>Top 10</em> / <em>Bottom 10</em> uses the selected season and metric (highest value). Against view ranks by that metric conceded. The list updates as new gameweeks are ingested.</p></div>
     <div class="def-block"><h3>Linked panes</h3><p>Rank → Mix → Detail. Multi-select mix legends to sort Rank by absolute metric and Mix by %; clear all legends to reset.</p></div>
-    <div class="def-block"><h3>Match timing</h3><p>Each row is a 90-minute clock split into 15-minute intervals (<code>1-15</code> … <code>76+</code>). Built from SofaScore <strong>shots</strong> joined to FPL Premier League gameweeks. The From/To GW slider filters which matches are summed. Fill is <strong>deviation from a uniform clock</strong> (~16.7% per bucket). Numbers stay absolute value + %. Gold = peak interval for that team (by share). Click a clock header or Total to sort teams.</p></div>
+    <div class="def-block"><h3>Gameweeks</h3><p>The GW slider filters <strong>every</strong> SofaScore view (treemap, situation, against, timing) using SofaScore shots joined to FPL gameweeks.</p></div>
+    <div class="def-block"><h3>Match timing</h3><p>Each row is a 90-minute clock split into 15-minute intervals (<code>1-15</code> … <code>76+</code>). Built from SofaScore <strong>shots</strong> joined to FPL Premier League gameweeks. Fill is <strong>deviation from a uniform clock</strong> (~16.7% per bucket). Numbers stay absolute value + %. Gold = peak interval for that team (by share). Click a clock header or Total to sort teams.</p></div>
     <div class="def-block" hidden><h3>Attack tempo</h3><p>Season Understat <code>attackSpeed</code> mix: Fast → Standard → Normal → Slow (how quickly possession moved before the shot). Same metrics as timing. <strong>Not GW-filterable</strong> — Understat only publishes this as a season profile. Fill = share of the team’s season total; gold = dominant tempo. Click speed headers / Total to sort (Fast share is useful for transition threat).</p></div>
     <div class="def-block"><h3>Timing metrics</h3><p>G = goals scored · xG = SofaScore xG · Sh = shots · ShC = shots conceded · GC = goals conceded · xGC = xG conceded. From <code>team_context_season</code> where <code>context_family=timing</code>.</p></div>
     <div class="def-block"><h3>Source</h3><p>${notes.source || "SofaScore shot model metrics."}</p></div>
@@ -1374,7 +1572,11 @@ function fillDefs() {
 }
 
 function timingGwMeta() {
-  return state.timingData?.gw_meta?.[state.season] || { min: 1, max: 38, default_from: 1, default_to: 38 };
+  return (
+    state.data?.gw_meta?.[state.season] ||
+    state.timingData?.gw_meta?.[state.season] ||
+    { min: 1, max: 38, default_from: 1, default_to: 38 }
+  );
 }
 
 function syncTimingGwRange({ resetDefaults = false } = {}) {
@@ -1389,9 +1591,11 @@ function syncTimingGwRange({ resetDefaults = false } = {}) {
     state.gwTo = Math.min(max, Math.max(min, Number(state.gwTo) || max));
   }
   if (state.gwFrom > state.gwTo) [state.gwFrom, state.gwTo] = [state.gwTo, state.gwFrom];
+  gwTeamCache.key = "";
   if (els.gwControl) {
     els.gwControl.setBounds(min, max);
     els.gwControl.set(state.gwFrom, state.gwTo);
+    els.gwControl.paint?.();
   }
   if (els.gwLabel) els.gwLabel.textContent = `GW ${state.gwFrom}–${state.gwTo}`;
 }

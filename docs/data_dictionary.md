@@ -1,6 +1,6 @@
 # FPL master datasets — data dictionary
 
-Generated `2026-11-30T08:43:08Z`.
+Generated `2026-11-30T12:24:41Z`.
 
 Source: public [`olbauday/FPL-Core-Insights`](https://github.com/olbauday/FPL-Core-Insights).
 

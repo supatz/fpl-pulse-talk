@@ -20,7 +20,6 @@ SOURCE = "olbauday/FPL-Core-Insights"
 PLAYER_MATCH_SOURCE = "master/pl_merge/player_match"
 # Typical Opta penalty xG. Used only when FPL-Core shots.csv left player_id null.
 PENALTY_XG = 0.79
-FDR_URL = "https://premierfantasytools.com/fpl-fixture-difficulty/"
 WINDOWS = (5, 10, 15)
 HOME_NUDGE = 1.08
 SCHEMA_VERSION = 1
@@ -74,8 +73,8 @@ def _load_site_player_match() -> pl.DataFrame:
 
 
 def _attach_sofascore_player_metrics(pm: pl.DataFrame) -> pl.DataFrame:
-    """Left-join SofaScore BCC_sf / BCM_sf / SiB_sf. Unmapped stays null, never 0."""
-    for c in ("BCC_sf", "BCM_sf", "BCS_sf", "SiB_sf"):
+    """Left-join SofaScore BCC_sf / BCM_sf / SiB_sf / BCT_xg. Unmapped stays null, never 0."""
+    for c in ("BCC_sf", "BCM_sf", "BCS_sf", "SiB_sf", "BCT_xg"):
         if c in pm.columns:
             pm = pm.drop(c)
     try:
@@ -89,6 +88,7 @@ def _attach_sofascore_player_metrics(pm: pl.DataFrame) -> pl.DataFrame:
             pl.lit(None).cast(pl.Float64).alias("BCC_sf"),
             pl.lit(None).cast(pl.Float64).alias("BCM_sf"),
             pl.lit(None).cast(pl.Float64).alias("SiB_sf"),
+            pl.lit(None).cast(pl.Float64).alias("BCT_xg"),
         )
     ss = ss.with_columns(
         pl.col("season").cast(pl.Utf8),
@@ -402,6 +402,7 @@ def build_player_matches(pm: pl.DataFrame, gw: pl.DataFrame, teams: pl.DataFrame
         "BCC_sf": "BCC_sf",
         "BCM_sf": "BCM_sf",
         "SiB_sf": "SiB_sf",
+        "BCT_xg": "BCT_xg",
     }
     exprs = []
     for src, dest in keep.items():
@@ -960,10 +961,45 @@ def build_fixtures(
     if pl_fx:
         next_gw = min(u["gw"] for u in pl_fx if u.get("gw") is not None)
 
+    from pipeline.fixture_difficulty import build_fdr_grid, pick_prior_seasons
+
+    prior_seasons = pick_prior_seasons(tm, current_season, n=2)
+    fdr_grid = build_fdr_grid(
+        tm,
+        fx,
+        teams,
+        current_season=current_season,
+        prior_seasons=prior_seasons,
+    )
+
+    # Prefer Opta FDR model xG on upcoming cards when available (full-history fit).
+    model_by_match: dict = {}
+    for team in fdr_grid.get("teams") or []:
+        for cell in team.get("cells") or []:
+            for fx_cell in cell.get("fixtures") or []:
+                mid = fx_cell.get("match_id")
+                if mid is None or fx_cell.get("unrated") or fx_cell.get("xg_for") is None:
+                    continue
+                slot = model_by_match.setdefault(mid, {"home": None, "away": None})
+                if fx_cell.get("venue") == "H":
+                    slot["home"] = fx_cell["xg_for"]
+                elif fx_cell.get("venue") == "A":
+                    slot["away"] = fx_cell["xg_for"]
+    for u in upcoming:
+        slot = model_by_match.get(u.get("match_id"))
+        if not slot:
+            continue
+        if slot.get("home") is not None:
+            u["pred_home"] = slot["home"]
+            u["model_xg"] = True
+        if slot.get("away") is not None:
+            u["pred_away"] = slot["away"]
+            u["model_xg"] = True
+
     return {
         "upcoming": upcoming,
         "ticker": ticker,
-        "fdr_url": FDR_URL,
+        "fdr_grid": fdr_grid,
         "next_gw": next_gw,
         "promoted": sorted(promoted),
     }
@@ -1046,10 +1082,10 @@ def build_from_disk() -> dict:
             "Team BCC / BCC-A are Opta big_chances / big_chances_conceded. Team CC is the sum of player chances_created; CC-A is the opponent's CC.",
             "Team SiB / SiB-A are Opta shots_inside_box / shots_inside_box_against. Player SiB is Understat shots in box (six_yard + penalty_area); GK SvIB is Opta saves_inside_box.",
             "now_cost is already in £m. Price column is the current-season FPL price.",
-            "Predicted xG blends a team's recent xG-for with the opponent's xG-against, with a small home nudge.",
+            "Predicted xG on fixture cards prefers the Opta FDR model projection; else a recent xGf/xGa blend with a small home nudge.",
+            "fixtures.fdr_grid is opponent-adjusted Opta xG FDR 1–10 (Attacking / Defensive / Combined). History GW filter refits from finished current-season xG windows.",
             "Current-squad filter hides players who are not in this season's FPL list.",
         ],
-        "fdr_url": FDR_URL,
     }
 
     written = [

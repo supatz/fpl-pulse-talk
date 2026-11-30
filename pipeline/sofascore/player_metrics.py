@@ -8,11 +8,15 @@ from pipeline.sofascore.config import MAPS_DIR, SEASONS
 from pipeline.sofascore.ingest import read_master
 
 
+BCT_XG_THRESHOLD = 0.3
+
+
 def sofascore_player_match_metrics(seasons: list[str] | None = None) -> pl.DataFrame:
-    """season, player_code, match_id, BCC_sf, BCM_sf, SiB_sf.
+    """season, player_code, match_id, BCC_sf, BCM_sf, SiB_sf, BCT_xg.
 
     Unmapped players are omitted (site join leaves null, not 0).
-    SofaScore lineups publish created + missed only — no taken/scored.
+    SofaScore lineups publish created + missed only — no native taken/scored.
+    BCT_xg = count of SofaScore shots with xG > 0.3 (proxy for big chances taken).
     """
     seasons = seasons or list(SEASONS.keys())
     pmap_path = MAPS_DIR / "player_map.csv"
@@ -25,6 +29,7 @@ def sofascore_player_match_metrics(seasons: list[str] | None = None) -> pl.DataF
             "BCC_sf": pl.Float64,
             "BCM_sf": pl.Float64,
             "SiB_sf": pl.Float64,
+            "BCT_xg": pl.Float64,
         }
     )
     if not pmap_path.exists() or not mmap_path.exists():
@@ -65,22 +70,32 @@ def sofascore_player_match_metrics(seasons: list[str] | None = None) -> pl.DataF
             )
         )
     if shots.height:
-        in_box = (
-            shots.filter(pl.col("shot_zone").is_in(["six_yard", "penalty_area"]))
-            .with_columns(pl.col("player_id").cast(pl.Utf8), pl.col("event_id").cast(pl.Utf8))
+        mapped_shots = (
+            shots.with_columns(pl.col("player_id").cast(pl.Utf8), pl.col("event_id").cast(pl.Utf8))
             .join(pmap, on="player_id", how="inner")
             .join(mmap.drop("season"), on="event_id", how="inner")
+        )
+        in_box = (
+            mapped_shots.filter(pl.col("shot_zone").is_in(["six_yard", "penalty_area"]))
             .group_by(["season", "player_code", "match_id"])
             .agg(pl.len().alias("SiB_sf"))
         )
+        bct_xg = (
+            mapped_shots.filter(pl.col("xg").is_not_null() & (pl.col("xg") > BCT_XG_THRESHOLD))
+            .group_by(["season", "player_code", "match_id"])
+            .agg(pl.len().alias("BCT_xg"))
+        )
+        shot_agg = in_box.join(bct_xg, on=["season", "player_code", "match_id"], how="outer", coalesce=True)
         if out.height:
-            out = out.join(in_box, on=["season", "player_code", "match_id"], how="outer", coalesce=True)
+            out = out.join(shot_agg, on=["season", "player_code", "match_id"], how="outer", coalesce=True)
         else:
-            out = in_box
+            out = shot_agg
     if "BCC_sf" not in out.columns:
         out = out.with_columns(pl.lit(None).cast(pl.Float64).alias("BCC_sf"))
     if "BCM_sf" not in out.columns:
         out = out.with_columns(pl.lit(None).cast(pl.Float64).alias("BCM_sf"))
     if "SiB_sf" not in out.columns:
         out = out.with_columns(pl.lit(None).cast(pl.Float64).alias("SiB_sf"))
-    return out.select("season", "player_code", "match_id", "BCC_sf", "BCM_sf", "SiB_sf")
+    if "BCT_xg" not in out.columns:
+        out = out.with_columns(pl.lit(None).cast(pl.Float64).alias("BCT_xg"))
+    return out.select("season", "player_code", "match_id", "BCC_sf", "BCM_sf", "SiB_sf", "BCT_xg")

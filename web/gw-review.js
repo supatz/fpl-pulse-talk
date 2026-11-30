@@ -267,7 +267,7 @@
           SoT: 0,
           Sh: 0,
           CC: 0,
-          BCC: 0,
+          BCC_sf: 0,
           BPS: 0,
           Bon: 0,
           cs: 0,
@@ -295,7 +295,7 @@
       p.SoT += num(r.SoT);
       p.Sh += num(r.Sh);
       p.CC += num(r.CC);
-      p.BCC += num(r.BCC);
+      p.BCC_sf += num(r.BCC_sf);
       p.BPS += num(r.BPS);
       p.Bon += num(r.Bon);
       p.cs += num(r.cs);
@@ -455,7 +455,7 @@
     const chanceLeaders = [...players]
       .sort(
         (a, b) =>
-          b.CC - a.CC || b.BCC - a.BCC || b.pts - a.pts || a.player_name.localeCompare(b.player_name)
+          b.CC - a.CC || b.BCC_sf - a.BCC_sf || b.pts - a.pts || a.player_name.localeCompare(b.player_name)
       )
       .slice(0, LEAD);
     const assistLeaders = topN(players, "A", LEAD, -1);
@@ -550,10 +550,10 @@
         <div class="gwrev-panel">
           <h3 class="gwrev-h3">🪄 Chances created</h3>
           ${tableHtml(
-            ["Player", "CC", "BCC", "Pts"],
+            ["Player", "CC", "BCC_sf", "Pts"],
             chanceLeaders
               .map((p) =>
-                rowHtml(p, [(x) => fmt(x.CC), (x) => fmt(x.BCC), (x) => fmt(x.pts)])
+                rowHtml(p, [(x) => fmt(x.CC), (x) => fmt(x.BCC_sf), (x) => fmt(x.pts)])
               )
               .join("")
           )}
