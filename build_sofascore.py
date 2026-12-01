@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
             f"events={meta.get('events')} "
             f"finished={meta.get('finished_matches')} "
             f"shots={meta.get('shots')} "
-            f"| serving/ss_shot_treemap.json + ss_team_timing.json + ss_team_side_channels.json "
+            f"| serving/ss_shot_treemap.json + ss_team_timing.json + ss_team_side_channels.json + ss_chances_sides.json "
             f"| dict={Path(dict_path).name}"
         )
         return 0

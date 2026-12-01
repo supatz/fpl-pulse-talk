@@ -1184,6 +1184,45 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 .side-ch-table .side-bar .L { background: #6ea0f0; }
 .side-ch-table .side-bar .C { background: #3dba9a; }
 .side-ch-table .side-bar .R { background: #e0a050; }
+/* Chances created sides (for + conceded positional report) */
+.ccs-page { display: grid; gap: 14px; }
+.ccs-compare { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.ccs-board { min-height: 240px; }
+.ccs-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.ccs-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background:
+    linear-gradient(180deg, rgba(126, 224, 207, 0.05), transparent 40%),
+    var(--card);
+}
+.ccs-card header {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  margin-bottom: 4px; color: #cfc5b6; font-size: 12px;
+}
+.ccs-card header strong { color: var(--ink); font-size: 1.05rem; }
+.ccs-sub { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.ccs-pitch { width: 100%; height: auto; display: block; }
+.ccs-pitch-bg { fill: #1f6b3a; }
+.ccs-pitch-line { stroke: rgba(255,255,255,0.45); stroke-width: 0.7; fill: none; }
+.ccs-pct { fill: rgba(255,255,255,0.75); font-size: 4.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ccs-val-for { fill: #9ec9f5; font-size: 6.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ccs-val-agn { fill: #ff9a9a; font-size: 6.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ccs-lane-lab { fill: rgba(255,255,255,0.55); font-size: 4px; letter-spacing: 0.02em; }
+.ccs-band-lab { fill: rgba(255,255,255,0.22); font-size: 14px; font-weight: 800; }
+.ccs-end-lab { fill: rgba(255,255,255,0.55); font-size: 4px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.ccs-league th.ccs-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.ccs-league th.ccs-sort:hover { color: var(--accent); }
+.ccs-pct-inline { color: var(--muted); font-weight: 500; font-size: 12px; }
+@media (max-width: 860px) {
+  .ccs-duo { grid-template-columns: 1fr; }
+}
+
 .side-pitch-compare { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .side-pitch-lede { margin: 6px 0 14px; max-width: 72ch; font-size: 14px; color: var(--muted); }
 .side-pitches {

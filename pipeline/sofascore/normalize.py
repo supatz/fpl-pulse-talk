@@ -69,6 +69,43 @@ def side_channel(y: float | None) -> str | None:
     return "Center"
 
 
+# SofaScore x = % from the attacked goal (0 = close). Attacking two-thirds ≈ x ≤ 66.7.
+ATTACK_SIDES_MAX_X = 66.7
+
+
+def attack_sides_eligible(x: float | None) -> bool:
+    """True when the shot is in the attacking two-thirds (proxy for WhoScored Attack Sides)."""
+    if x is None:
+        return False
+    return float(x) <= ATTACK_SIDES_MAX_X
+
+
+def goal_mouth_bin(location: str | None) -> str | None:
+    """Collapse SofaScore goalMouthLocation into a WhoScored-like face bin."""
+    if not location:
+        return None
+    loc = str(location).strip().lower().replace("_", "-")
+    mapping = {
+        "low-left": "low-left",
+        "low-centre": "low-centre",
+        "low-center": "low-centre",
+        "low-right": "low-right",
+        "high-left": "high-left",
+        "high-centre": "high-centre",
+        "high-center": "high-centre",
+        "high-right": "high-right",
+        "left": "left",
+        "right": "right",
+        "high": "high-centre",
+        "close-left": "low-left",
+        "close-right": "low-right",
+        "close-high": "high-centre",
+        "close-high-left": "high-left",
+        "close-high-right": "high-right",
+    }
+    return mapping.get(loc)
+
+
 def kick_date_from_timestamp(ts: Any) -> str | None:
     n = _i(ts)
     if n is None:
@@ -131,6 +168,8 @@ def normalize_shot(raw: dict, *, event: dict) -> dict | None:
     is_own = gtype == "own"
     coords = raw.get("playerCoordinates") or raw.get("coordinates") or {}
     x, y = _f(coords.get("x")), _f(coords.get("y"))
+    mouth = raw.get("goalMouthCoordinates") or {}
+    mouth_loc = _s(raw.get("goalMouthLocation") or raw.get("goalMouth"))
     is_home = bool(raw.get("isHome"))
     team_id = event["home_team_id"] if is_home else event["away_team_id"]
     opp_id = event["away_team_id"] if is_home else event["home_team_id"]
@@ -157,6 +196,10 @@ def normalize_shot(raw: dict, *, event: dict) -> dict | None:
         "y01": None if y is None else round(float(y) / 100.0, 4),
         "shot_zone": shot_zone(x, y, is_own_goal=is_own),
         "side": side_channel(y),
+        "goal_mouth_location": mouth_loc,
+        "goal_mouth_bin": goal_mouth_bin(mouth_loc),
+        "goal_mouth_y": _f(mouth.get("y")),
+        "goal_mouth_z": _f(mouth.get("z")),
         "is_goal": shot_type == "goal" and not is_own,
         "is_sot": (shot_type or "") in SOT_TYPES and not is_own,
         "is_penalty": is_penalty,

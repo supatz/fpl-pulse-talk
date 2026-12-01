@@ -18,7 +18,14 @@ After filling `player_code` on the mapping worksheet, run `--maps-only` then `.v
 
 `scripts/refresh.sh` runs SofaScore **after** FPL serving. If SofaScore fails, FPL + Understat serving still complete.
 
-Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often returns **403**. Ingest reuses `.cache/sofascore` (and keeps existing masters). A browser session on sofascore.com can populate that cache. Season ids: 2025-2026 = `76986`, 2026-2027 = `96668`.
+Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often returns **403** (Cloudflare / Turnstile). Ingest reuses `.cache/sofascore` and keeps existing masters on failure — so a stale events-index silently freezes sides/treemap at an old GW. Client always sends `X-Requested-With: XMLHttpRequest` (required by SofaScore’s edge). When live fetch still 403s:
+
+1. Open `https://www.sofascore.com/` in a real browser (solve captcha if shown).
+2. From DevTools console on that origin, `fetch('/api/v1/unique-tournament/17/season/96668/events/last/0', {headers:{'X-Requested-With':'XMLHttpRequest'}, credentials:'include'})` should return JSON.
+3. Save refreshed `events-index.json` under `.cache/sofascore/unique-tournament/17/season/2026-2027/` and shotmap/lineups under `.cache/sofascore/event/<id>/`.
+4. Run `.venv/bin/python build_sofascore.py` (**without** `--refresh` if urllib still 403s — `--refresh` would try live and fall back).
+
+Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Season ids: 2025-2026 = `76986`, 2026-2027 = `96668`.
 
 ## Layout
 
@@ -35,6 +42,7 @@ Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often retu
 | `serving/ss_shot_treemap.json` | Insights → SofaScore treemap / situation |
 | `serving/ss_team_timing.json` | Match clock |
 | `serving/ss_team_side_channels.json` | SofaScore sides |
+| `serving/ss_chances_sides.json` | Chances created sides (Attack / Directions / Zones) |
 
 ## Pages
 
@@ -42,6 +50,7 @@ Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often retu
 |---|---|---|
 | `#insights-sofascore` | `ss_shot_treemap.json`, `ss_team_timing.json` | Treemap, situation, against (situation only), timing. No last-action / tempo. |
 | `#insights-sofascore-sides` | `ss_team_side_channels.json` | Table + dual pitch. Spider remains Opta. |
+| `#insights-chances-sides` | `ss_chances_sides.json` | Dual-team Attack Sides / Shot Directions / Shot Zones; GW + Home/Away. |
 
 Player tables: optional group **SofaScore only** (`BCC_sf`, `BCM_sf`, `SiB_sf`, `BCT_xg`). `BCC_sf`/`BCM_sf` are native lineup big chances; `SiB_sf` from shot zones; **`BCT_xg`** = shots with xG > 0.3 (proxy tip on hover). Null only when that player is still unmapped — never filled with 0. Unmapped shooters still appear on SofaScore treemap. No native `BCS_sf` / `BCT_sf`. Lineup normalize prefers singular `keyPass` (not used on site).
 

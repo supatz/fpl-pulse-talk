@@ -1,6 +1,6 @@
 /* Team shot side channels: sortable L/C/R table + dual pitch compare + spider. */
 (() => {
-  const DATA_URL = "./data/ss_team_side_channels.json?v=1";
+  const DATA_URL = "./data/ss_team_side_channels.json?v=2";
   const TEAMS_GW_URL = "./data/teams_gw.json";
   const SIDES = ["Left", "Center", "Right"];
   const COLOR_A = "#6eb6ff";

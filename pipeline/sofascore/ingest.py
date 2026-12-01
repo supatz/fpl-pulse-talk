@@ -10,7 +10,7 @@ import polars as pl
 from pipeline.pl_merge.io_csv import write_csv
 from pipeline.sofascore.cache import cache_path, read_json, write_json
 from pipeline.sofascore.client import SofaScoreError, SofaScoreFetcher
-from pipeline.sofascore.config import MASTER_DIR, MAPS_DIR, REVIEW_DIR, SEASONS
+from pipeline.sofascore.config import MASTER_DIR, MAPS_DIR, REVIEW_DIR, ROOT, SEASONS
 from pipeline.sofascore.maps import (
     MATCH_MAP_COLS,
     PLAYER_MAP_COLS,
@@ -377,5 +377,51 @@ def ingest_seasons(
             out[f"shot:{fpl}"] = sh
             out[f"player_match:{fpl}"] = pm
     rebuild_identity_maps(seasons)
+    _warn_if_behind_fpl(out)
     log.info("ingest done live_calls=%s cache_hits=%s", fetcher.live_calls, fetcher.cache_hits)
     return out
+
+
+def _warn_if_behind_fpl(out: dict[str, pl.DataFrame]) -> None:
+    """Surface silent 403/cache lag: SofaScore finished rounds vs FPL fixtures."""
+    try:
+        fx_path = ROOT / "master" / "fixtures"
+        parts = list(fx_path.rglob("part.parquet")) if fx_path.exists() else []
+        if not parts:
+            return
+        fx = pl.concat([pl.read_parquet(p) for p in parts], how="diagonal_relaxed")
+        fx = fx.filter(
+            (pl.col("competition") == "Premier League")
+            & pl.col("finished").fill_null(False)
+            & pl.col("gw").is_not_null()
+        )
+        for key, events in out.items():
+            if not key.startswith("event:") or events.is_empty():
+                continue
+            season = key.split(":", 1)[1]
+            fpl_max = fx.filter(pl.col("season") == season)["gw"].max()
+            if fpl_max is None:
+                continue
+            ss_fin = events.filter(pl.col("is_result")) if "is_result" in events.columns else events
+            if ss_fin.is_empty():
+                continue
+            # Prefer mapped round from event normalize; fall back to count/10.
+            ss_max = None
+            for col in ("round", "gw", "round_info"):
+                if col in ss_fin.columns:
+                    ss_max = ss_fin[col].drop_nulls().max()
+                    if ss_max is not None:
+                        break
+            if ss_max is None:
+                ss_max = int(ss_fin.height // 10)  # ~10 matches per GW
+            if int(ss_max) + 1 < int(fpl_max):
+                log.warning(
+                    "SofaScore %s finished through ~GW%s but FPL fixtures show finished GW%s — "
+                    "likely API 403 / stale .cache/sofascore. Warm a browser session on "
+                    "sofascore.com and re-cache events+shotmaps (see docs/sofascore_pipeline.md).",
+                    season,
+                    ss_max,
+                    fpl_max,
+                )
+    except Exception as err:  # noqa: BLE001 — best-effort diagnostics only
+        log.debug("FPL lag check skipped: %s", err)

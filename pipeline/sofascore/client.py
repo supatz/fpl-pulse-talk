@@ -38,8 +38,11 @@ class SofaScoreFetcher:
             headers={
                 "User-Agent": USER_AGENT,
                 "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "en-US,en;q=0.9",
                 "Referer": "https://www.sofascore.com/",
                 "Origin": "https://www.sofascore.com",
+                # SofaScore's edge often 403s API calls that omit this XHR marker.
+                "X-Requested-With": "XMLHttpRequest",
             },
         )
         try:

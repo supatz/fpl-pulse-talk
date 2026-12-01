@@ -47,6 +47,7 @@ Hard-refresh after serving-shape changes. Understat JS/CSS/JSON use `?v=` cache 
 | `#insights-understat` | Player treemap + situation / last-action / against. Player drawer = that player’s shot mix; Against is team-only |
 | `#insights-sofascore` | SofaScore treemap + situation / against (situation) / match timing. GW slider on all views (`shot_events`). No last-action or tempo. |
 | `#insights-sofascore-sides` | SofaScore L/C/R table + dual pitch; Opta spider unchanged. |
+| `#insights-chances-sides` | League table + dual-team pitches. Attack Sides / Shot Directions (L/C/R) / Shot Zones — for + conceded. GW + Home/Away. `ss_chances_sides.json`. |
 | `#home` | Match Insights, Player Insights, and Team Insights boards (moved from former Insights nav pages) |
 | `#insights-fpl-treemap` | Nested player treemap. Big chances / extra metrics use SofaScore `BCC_sf`/`BCM_sf`/`SiB_sf`. Top six positive players per team. |
 | `#insights-player-performance` | Free X / Y / bubble / sort; SofaScore SiB/BCC/BCM chips (Understat chips hidden). |
