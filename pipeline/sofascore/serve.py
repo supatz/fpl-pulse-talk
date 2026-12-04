@@ -10,7 +10,6 @@ import polars as pl
 from pipeline.sofascore.config import SERVING_DIR, SEASONS, WEB_DATA_DIR
 from pipeline.sofascore.ingest import read_master
 from pipeline.sofascore.normalize import now_utc
-from pipeline.sofascore.chances_sides import build_chances_sides_serving
 from pipeline.sofascore.shot_treemap import build_shot_treemap_serving
 from pipeline.sofascore.side_channels import build_side_channels_serving
 from pipeline.sofascore.team_timing import build_team_timing_serving
@@ -32,12 +31,11 @@ def build_all_serving() -> dict[str, dict]:
     timing = build_team_timing_serving(shots, events, fpl_seasons=seasons)
     _write_json(SERVING_DIR / "ss_team_timing.json", timing)
     sides = build_side_channels_serving(shots, events, fpl_seasons=seasons)
-    chances = build_chances_sides_serving(shots, fpl_seasons=seasons)
+    # ss_chances_sides.json is WhoScored (pipeline/whoscored/chances_sides.py) — do not overwrite.
     payloads = {
         "ss_shot_treemap": treemap,
         "ss_team_timing": timing,
         "ss_team_side_channels": sides,
-        "ss_chances_sides": chances,
         "meta": {
             "source": "sofascore.com",
             "built_at_utc": now_utc(),

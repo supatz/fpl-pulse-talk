@@ -42,7 +42,7 @@ Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Seaso
 | `serving/ss_shot_treemap.json` | Insights → SofaScore treemap / situation |
 | `serving/ss_team_timing.json` | Match clock |
 | `serving/ss_team_side_channels.json` | SofaScore sides |
-| `serving/ss_chances_sides.json` | Chances created sides (Attack / Directions / Zones) |
+| `serving/ss_chances_sides.json` | Built by WhoScored (`pipeline/whoscored/chances_sides.py`), not SofaScore shots |
 
 ## Pages
 
@@ -50,7 +50,7 @@ Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Seaso
 |---|---|---|
 | `#insights-sofascore` | `ss_shot_treemap.json`, `ss_team_timing.json` | Treemap, situation, against (situation only), timing. No last-action / tempo. |
 | `#insights-sofascore-sides` | `ss_team_side_channels.json` | Table + dual pitch. Spider remains Opta. |
-| `#insights-chances-sides` | `ss_chances_sides.json` | Dual-team Attack Sides / Shot Directions / Shot Zones; GW + Home/Away. |
+| `#insights-chances-sides` | `ss_chances_sides.json` | WhoScored positional feeds (types 2/6/7); GW + Home/Away. |
 
 Player tables: optional group **SofaScore only** (`BCC_sf`, `BCM_sf`, `SiB_sf`, `BCT_xg`). `BCC_sf`/`BCM_sf` are native lineup big chances; `SiB_sf` from shot zones; **`BCT_xg`** = shots with xG > 0.3 (proxy tip on hover). Null only when that player is still unmapped — never filled with 0. Unmapped shooters still appear on SofaScore treemap. No native `BCS_sf` / `BCT_sf`. Lineup normalize prefers singular `keyPass` (not used on site).
 

@@ -18,8 +18,8 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | SofaScore stack | Parallel to Understat. Do not edit Understat ingest, PL-merge `us_*`, `#insights-understat`, `#insights-team-sides`, or `web/understat-shots.*`. New parquet `ss_*`, site `*_sf`. Never average or fill from Understat/Opta. Maps live in `data/sofascore/maps/` (not `data/pl_merge/`). |
 | SofaScore big chances | Native lineup `bigChancesCreated` / `bigChancesMissed` only. No `BCS_sf` / `BCT_sf`. Player chips `BCC_sf` / `BCM_sf` / `SiB_sf` plus proxy **`BCT_xg`** = SofaScore shots with **xG > 0.3** (tooltip states this). Null when unmapped — never 0 as a stand-in. Existing BCC/BCT/BCS/BCM stay Understat. |
 | SofaScore player map | Auto-map unique club names (exact / last+initial / extra FPL surnames / same name tokens / fuzzy≥95). Duplicate FPL season rows do not block a unique `player_code`. Unmapped players stay on SofaScore visuals. Worksheet `suggested_player_code` is accepted as override when reviewed. |
-| SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing), `#insights-sofascore-sides`, and `#insights-chances-sides` (Attack Sides / Shot Directions / Shot Zones from SofaScore shots). GW slider on explore views. Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). |
-| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **Attack Sides** = shot Y thirds in attacking two-thirds (x ≤ 66.7). **Shot Directions** = goal-mouth → L/C/R. **Shot Zones** = 6-yard / box / outside. Each view shows for + conceded. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` (includes `oc` opponent code). |
+| SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing), `#insights-sofascore-sides`. GW slider on explore views. Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). `#insights-chances-sides` is WhoScored (see below). |
+| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **WhoScored** `optamatchstatfeed`: Attack Sides = type 2 touch channels; Shot Directions = type 6 attempt origin L/C/R; Shot Zones = type 7 (6-yard / box / outside). Not SofaScore shot Y / goal-mouth. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` schema v2 (`matches[]`). Raw: `data/whoscored/raw/`. |
 | Dual-range slider | Pointer-driven custom control (`web/dual-range.js`): visible thumbs are the hit targets (no native `<input type="range">` for drag). Same `mountDualRange` API for GW/price filters sitewide. |
 | Site competition | **Premier League only** across the site. Serving (`teams_gw`, fixtures upcoming, player merge) and UI aggregations drop cups / Europe / friendlies. No competition picker. |
 | Teams table sections | Teams table columns are ordered Attack then Defence (-A), with a section band and tinted cells (`col-attack` / `col-defend`). |
@@ -73,13 +73,23 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 
 ## Chronology
 
+### 2026-12-01 — Chances sides: WhoScored feeds (fix vs site)
+
+**Choice:** Replace SofaScore shot-derived Attack Sides / Shot Directions / Shot Zones with WhoScored `optamatchstatfeed` types 2 / 6 / 7. Serving schema v2 uses per-match `home`/`away` triads; UI aggregates `matches[]`. GW from SofaScore `match_map` home/away codes.
+
+**Why:** SofaScore shot Y / goal-mouth ≠ WhoScored Attack Sides (touches) or attempt directions — GW12 EVE–LIV showed e.g. shot-proxy L/C/R vs official 36/24/40 and 38/29/34.
+
+**Where:** `data/whoscored/raw/positional_2026-2027.json`, `data/whoscored/maps/team_map.csv`, `pipeline/whoscored/chances_sides.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, docs.
+
+**Drawback:** Coverage is scraped finished matches only (currently 2026-27 GW7–12); early GWs need a further scrape. Cloudflare may require browser-warmed XHR for refresh.
+
 ### 2026-12-01 — Chances sides: for/against, league table, L/C/R directions
 
 **Choice:** Page shows all-teams table first (counts + %), then pitch compare for two teams. Attack Sides / Shot Directions / Shot Zones each include for and conceded on one vertical pitch (blue ↑ / red ↓). Shot Directions collapsed to L/C/R. Serving adds opponent code `oc`.
 
 **Why:** Match SofaScore-sides for/against pattern; fix broken arrows; enable quick league scanning.
 
-**Where:** `pipeline/sofascore/chances_sides.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, `web/{index,styles}.*`, docs.
+**Where:** `pipeline/sofascore/chances_sides.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, `web/{index,styles}.*`, docs. *(Superseded for metrics source by WhoScored entry above; layout retained.)*
 
 ### 2026-12-01 — Chances created sides page (Attack / Directions / Zones)
 
@@ -87,7 +97,7 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 
 **Why:** Deliver WhoScored-like positional compare without scraping WhoScored; honest shot-based Attack Sides proxy.
 
-**Where:** `pipeline/sofascore/{normalize,chances_sides,serve}.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, `web/{index,app,styles}.*`, docs.
+**Where:** `pipeline/sofascore/{normalize,chances_sides,serve}.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, `web/{index,app,styles}.*`, docs. *(Metrics source superseded by WhoScored.)*
 
 ### 2026-11-30 — SofaScore sides unstuck through GW12 + WhoScored research note
 

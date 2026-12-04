@@ -31,7 +31,8 @@ The italic **i** appears only when you hover a named label (not on changing valu
 | `insights.players.*` / `insights.matches.*` / `insights.teams.*` | Insight filters and titles |
 | `insights.matches.board` / `insights.matches.grid` | Match insight containers |
 | `insights.understat.title` | Understat page heading |
-| `insights.sofascore.title` / `insights.sofascore_sides.title` / `insights.chances_sides.title` | SofaScore explore headings |
+| `insights.sofascore.title` / `insights.sofascore_sides.title` | SofaScore explore headings |
+| `insights.chances_sides.title` | WhoScored positional (Attack / Directions / Zones) |
 | `shots.*` | Understat explore chrome (views, filters, chart) |
 | `ss.shots.*` / `ss.team_sides.*` | SofaScore explore chrome |
 | `shots.drawer` | Player/team shot-mix drawer |

@@ -1,6 +1,6 @@
-/* Chances created sides — Attack Sides / Shot Directions / Shot Zones (SofaScore). */
+/* Chances created sides — Attack Sides / Shot Directions / Shot Zones (WhoScored). */
 (() => {
-  const DATA_URL = "./data/ss_chances_sides.json?v=2";
+  const DATA_URL = "./data/ss_chances_sides.json?v=3";
   const VIEWS = [
     { id: "attack", label: "Attack Sides" },
     { id: "directions", label: "Shot Directions" },
@@ -178,8 +178,8 @@
 
   function populateSeasons() {
     const seasons = Object.keys(state.data?.gw_meta || {}).sort();
-    const fromShots = [...new Set((state.data?.shots || []).map((r) => r.s).filter(Boolean))].sort();
-    const list = seasons.length ? seasons : fromShots;
+    const fromMatches = [...new Set((state.data?.matches || []).map((r) => r.s).filter(Boolean))].sort();
+    const list = seasons.length ? seasons : fromMatches;
     state.season = list.at(-1) || null;
     if (!els.season) return;
     els.season.replaceChildren(
@@ -211,9 +211,12 @@
   }
 
   function populateTeams(resetPairs = false) {
-    const codes = new Set(
-      (state.data?.shots || []).filter((r) => r.s === state.season).map((r) => Number(r.tc))
-    );
+    const codes = new Set();
+    for (const m of state.data?.matches || []) {
+      if (m.s !== state.season) continue;
+      codes.add(Number(m.htc));
+      codes.add(Number(m.atc));
+    }
     const teams = (state.data?.teams || [])
       .filter((t) => codes.has(Number(t.tc)))
       .sort((a, b) => String(a.short || "").localeCompare(String(b.short || "")));
@@ -249,19 +252,9 @@
     return "Away only";
   }
 
-  function venueOk(shot, asFor) {
-    // For: shot by team at home/away. Against: opponent shot; venue is from shooter's side —
-    // defending team was home when shooter is away (h=0).
-    const shooterHome = Number(shot.h) === 1;
-    const teamWasHome = asFor ? shooterHome : !shooterHome;
-    if (teamWasHome && !state.home) return false;
-    if (!teamWasHome && !state.away) return false;
-    return true;
-  }
-
-  function inWindow(shot) {
-    if (shot.s !== state.season) return false;
-    if (shot.gw != null && (shot.gw < state.gwFrom || shot.gw > state.gwTo)) return false;
+  function inWindow(match) {
+    if (match.s !== state.season) return false;
+    if (match.gw != null && (match.gw < state.gwFrom || match.gw > state.gwTo)) return false;
     return true;
   }
 
@@ -276,20 +269,42 @@
     return { counts, pct, total };
   }
 
-  function mouthDir(shot) {
-    if (shot.dir) return shot.dir;
-    const m = String(shot.mouth || "").toLowerCase();
-    if (!m) return null;
-    if (m.includes("left")) return "Left";
-    if (m.includes("right")) return "Right";
-    if (m.includes("centre") || m.includes("center")) return "Center";
-    return null;
+  function viewBucket(side) {
+    if (state.view === "attack") return side?.attack || null;
+    if (state.view === "directions") return side?.dir || null;
+    return side?.zone || null;
+  }
+
+  function addBuckets(target, source, keys) {
+    if (!source) return;
+    for (const k of keys) {
+      if (target[k] == null) continue;
+      target[k] += Number(source[k] || 0);
+    }
+  }
+
+  /** Accumulate for/against from WhoScored match rows for one team code. */
+  function accumulateTeam(code, keys) {
+    const row = { for: emptyBuckets(keys), against: emptyBuckets(keys) };
+    const tc = Number(code);
+    for (const m of state.data?.matches || []) {
+      if (!inWindow(m)) continue;
+      const home = Number(m.htc) === tc;
+      const away = Number(m.atc) === tc;
+      if (!home && !away) continue;
+      if (home && !state.home) continue;
+      if (away && !state.away) continue;
+      const mine = home ? m.home : m.away;
+      const opp = home ? m.away : m.home;
+      addBuckets(row.for, viewBucket(mine), keys);
+      addBuckets(row.against, viewBucket(opp), keys);
+    }
+    return row;
   }
 
   /** League rows with for + against aggregates for the active view. */
   function teamRows() {
-    const keys =
-      state.view === "zones" ? ZONE_META.map((z) => z.id) : SIDES;
+    const keys = state.view === "zones" ? ZONE_META.map((z) => z.id) : SIDES;
     const byCode = new Map();
     for (const t of state.data?.teams || []) {
       byCode.set(Number(t.tc), {
@@ -301,24 +316,17 @@
       });
     }
 
-    for (const shot of state.data?.shots || []) {
-      if (!inWindow(shot)) continue;
-      const key =
-        state.view === "attack"
-          ? shot.atk
-            ? shot.side
-            : null
-          : state.view === "directions"
-            ? mouthDir(shot)
-            : shot.zone;
-      if (!key) continue;
-
-      const forTeam = byCode.get(Number(shot.tc));
-      if (forTeam && venueOk(shot, true) && forTeam.for[key] != null) forTeam.for[key] += 1;
-
-      const againstTeam = byCode.get(Number(shot.oc));
-      if (againstTeam && venueOk(shot, false) && againstTeam.against[key] != null) {
-        againstTeam.against[key] += 1;
+    for (const m of state.data?.matches || []) {
+      if (!inWindow(m)) continue;
+      const homeRow = byCode.get(Number(m.htc));
+      const awayRow = byCode.get(Number(m.atc));
+      if (homeRow && state.home) {
+        addBuckets(homeRow.for, viewBucket(m.home), keys);
+        addBuckets(homeRow.against, viewBucket(m.away), keys);
+      }
+      if (awayRow && state.away) {
+        addBuckets(awayRow.for, viewBucket(m.away), keys);
+        addBuckets(awayRow.against, viewBucket(m.home), keys);
       }
     }
 
@@ -396,10 +404,16 @@
       })
       .join("");
 
+    const metric =
+      state.view === "attack"
+        ? "Attack Sides = WhoScored touch channels"
+        : state.view === "directions"
+          ? "Shot Directions = WhoScored attempt origin L/C/R"
+          : "Shot Zones = WhoScored 6-yard / box / outside";
     els.table.innerHTML = `<div class="table-scroll"><table class="data-table ccs-league">
       <thead>${head}</thead><tbody>${body}</tbody>
     </table></div>
-    <p class="footnote">Cells = count · %. For = shots by that team; Agn / -A = shots conceded. Click headers to sort.</p>`;
+    <p class="footnote">Cells = count · %. ${metric}. Agn / -A = opponent for. Click headers to sort.</p>`;
 
     els.table.querySelectorAll("[data-sort]").forEach((el) => {
       el.addEventListener("click", () => setSort(el.dataset.sort));
@@ -408,24 +422,7 @@
 
   function teamAgg(code) {
     const keys = state.view === "zones" ? ZONE_META.map((z) => z.id) : SIDES;
-    const row = {
-      for: emptyBuckets(keys),
-      against: emptyBuckets(keys),
-    };
-    for (const shot of state.data?.shots || []) {
-      if (!inWindow(shot)) continue;
-      const key =
-        state.view === "attack"
-          ? shot.atk
-            ? shot.side
-            : null
-          : state.view === "directions"
-            ? mouthDir(shot)
-            : shot.zone;
-      if (!key || row.for[key] == null) continue;
-      if (Number(shot.tc) === Number(code) && venueOk(shot, true)) row.for[key] += 1;
-      if (Number(shot.oc) === Number(code) && venueOk(shot, false)) row.against[key] += 1;
-    }
+    const row = accumulateTeam(code, keys);
     return {
       for: shares(row.for, keys),
       against: shares(row.against, keys),

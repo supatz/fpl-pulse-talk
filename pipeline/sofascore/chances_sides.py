@@ -1,4 +1,8 @@
-"""Positional report serving: Attack Sides, Shot Directions, Shot Zones (SofaScore shots)."""
+"""DEPRECATED: SofaScore shot proxy for chances sides.
+
+WhoScored feeds own `ss_chances_sides.json` via `pipeline/whoscored/chances_sides.py`.
+Kept only for reference; `pipeline.sofascore.serve` no longer calls this.
+"""
 
 from __future__ import annotations
 
