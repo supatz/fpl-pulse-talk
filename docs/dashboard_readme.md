@@ -31,6 +31,8 @@ Or double-click `scripts/serve.command` (optional port argument); it keeps servi
 
 To refresh data and put it live, double-click `scripts/refresh.command` and choose 3 (refresh, then commit and push for Netlify). Choose 1 for data only, 2 to publish without refreshing.
 
+**SofaScore stuck on an old GW?** SofaScore’s website often blocks the automatic download (HTTP 403), so refresh keeps last week’s cache. Fix: double-click `scripts/warm_sofascore.command` first (solve any captcha in the Chrome window that opens, wait for DONE), then run `refresh.command` again.
+
 Do **not** open `web/index.html` via `file://` — `fetch` of JSON is blocked in most browsers.
 
 Hard-refresh after serving-shape changes. Understat JS/CSS/JSON use `?v=` cache busts (`web/index.html`, `DATA_URL` in `web/understat-shots.js`).
@@ -47,7 +49,8 @@ Hard-refresh after serving-shape changes. Understat JS/CSS/JSON use `?v=` cache 
 | `#insights-understat` | Player treemap + situation / last-action / against. Player drawer = that player’s shot mix; Against is team-only |
 | `#insights-sofascore` | SofaScore treemap + situation / against (situation) / match timing. GW slider on all views (`shot_events`). No last-action or tempo. |
 | `#insights-sofascore-sides` | SofaScore L/C/R table + dual pitch; Opta spider unchanged. |
-| `#insights-chances-sides` | League table + dual-team pitches. WhoScored Attack Sides (touches) / Shot Directions / Shot Zones — for + conceded. GW + Home/Away. `ss_chances_sides.json` (schema v2 `matches`). |
+| `#insights-chances-sides` | League table + dual-team pitches. WhoScored Attack Sides (touches) / Shot Directions / Shot Zones — for + conceded. GW1–current (month-walk ingest). Home/Away. `ss_chances_sides.json` (schema v2 `matches`). |
+| `#insights-concede-by-pos` | SofaScore shots/xG conceded by FPL shooter position (FWD/MID/DEF); zone multi-select (6-yard / in box / outside) + SoT. `ss_concede_by_pos.json`. |
 | `#home` | Match Insights, Player Insights, and Team Insights boards (moved from former Insights nav pages) |
 | `#insights-fpl-treemap` | Nested player treemap. Big chances / extra metrics use SofaScore `BCC_sf`/`BCM_sf`/`SiB_sf`. Top six positive players per team. |
 | `#insights-player-performance` | Free X / Y / bubble / sort; SofaScore SiB/BCC/BCM chips (Understat chips hidden). |

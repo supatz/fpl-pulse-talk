@@ -1,6 +1,6 @@
 /* Chances created sides — Attack Sides / Shot Directions / Shot Zones (WhoScored). */
 (() => {
-  const DATA_URL = "./data/ss_chances_sides.json?v=3";
+  const DATA_URL = "./data/ss_chances_sides.json?v=4";
   const VIEWS = [
     { id: "attack", label: "Attack Sides" },
     { id: "directions", label: "Shot Directions" },

@@ -19,7 +19,9 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | SofaScore big chances | Native lineup `bigChancesCreated` / `bigChancesMissed` only. No `BCS_sf` / `BCT_sf`. Player chips `BCC_sf` / `BCM_sf` / `SiB_sf` plus proxy **`BCT_xg`** = SofaScore shots with **xG > 0.3** (tooltip states this). Null when unmapped — never 0 as a stand-in. Existing BCC/BCT/BCS/BCM stay Understat. |
 | SofaScore player map | Auto-map unique club names (exact / last+initial / extra FPL surnames / same name tokens / fuzzy≥95). Duplicate FPL season rows do not block a unique `player_code`. Unmapped players stay on SofaScore visuals. Worksheet `suggested_player_code` is accepted as override when reviewed. |
 | SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing), `#insights-sofascore-sides`. GW slider on explore views. Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). `#insights-chances-sides` is WhoScored (see below). |
-| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **WhoScored** `optamatchstatfeed`: Attack Sides = type 2 touch channels; Shot Directions = type 6 attempt origin L/C/R; Shot Zones = type 7 (6-yard / box / outside). Not SofaScore shot Y / goal-mouth. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` schema v2 (`matches[]`). Raw: `data/whoscored/raw/`. |
+| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **WhoScored** `optamatchstatfeed`: Attack Sides = type 2 touch channels; Shot Directions = type 6 attempt origin L/C/R; Shot Zones = type 7 (6-yard / box / outside). Not SofaScore shot Y / goal-mouth. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` schema v2 (`matches[]`). Raw: `data/whoscored/raw/`. Fixture ingest must walk WhoScored Fixtures **month by month** (default HTML is only a rolling ~60-match window). GW lookup: SofaScore `match_map` + FPL `teams_gw` fill. |
+| Concede by position | `#insights-concede-by-pos`. Per defending team: SofaScore shots/xG by shooter’s FPL position (FWD/MID/DEF), abs + %; sortable. Filters: season, GW, Home/Away, **SoT only**, multi-select zones **6-yard / In box (penalty_area) / Outside**. Serving `ss_concede_by_pos.json` from SofaScore shot grain + FPL `player_map` position. Built by `build_sofascore` (also via `refresh.command`) but **live SS API often 403s** → run `scripts/warm_sofascore.command` then refresh. |
+| SofaScore cache warm | When urllib 403s, double-click `scripts/warm_sofascore.command` (Playwright Chromium) before `refresh.command`. Solves captcha in the opened window if shown; writes `.cache/sofascore` so ingest can rebuild. |
 | Dual-range slider | Pointer-driven custom control (`web/dual-range.js`): visible thumbs are the hit targets (no native `<input type="range">` for drag). Same `mountDualRange` API for GW/price filters sitewide. |
 | Site competition | **Premier League only** across the site. Serving (`teams_gw`, fixtures upcoming, player merge) and UI aggregations drop cups / Europe / friendlies. No competition picker. |
 | Teams table sections | Teams table columns are ordered Attack then Defence (-A), with a section band and tinted cells (`col-attack` / `col-defend`). |
@@ -57,7 +59,7 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | Players table drawer | Clicking a name on Attackers / Defenders / GK opens a side drawer of that player’s gameweeks for the **currently visible** metric columns, plus Total and Per 90 footer rows. Points/CS are one figure per GW. |
 | Metric controls | Metric-group chips are always visible; there is no redundant “More metrics” toggle. |
 | Understat CSS | Scoped under `.us-shots`. Site-wide accent green (`#3ddc97`) lives in `web/styles.css`. |
-| Refresh | `refresh.command` opens the menu: 1 dataset, 2 git push, 3 both. Dataset = FPL → Understat ingest → PL merge → FPL serving → Understat serving → SofaScore (non-blocking). Publish is `git add -A` + commit + push so Netlify redeploys. Non-tty runs (launchd) still fall through to dataset only. |
+| Refresh | `refresh.command` opens the menu: 1 dataset, 2 git push, 3 both. Dataset = FPL → Understat ingest → PL merge → FPL serving → Understat serving → SofaScore (non-blocking). If SofaScore lags FPL (403/stale cache), run `warm_sofascore.command` then refresh again. Publish is `git add -A` + commit + push so Netlify redeploys. Non-tty runs (launchd) still fall through to dataset only. |
 | Runtime / cloud | Keep data refresh local on the personal Mac. Cloud compute is optional only for unattended refresh while the Mac is off; Netlify remains the third-party static-site host. |
 | Attackers npxG | FPL-Core only. Prefer shot-joined `np_xg`; else `xG − 0.79 × penalties_scored` (`PENALTY_XG` in `build_serving.py`). Does not fix SPxG. |
 | Understat Top / Bottom 10 | Rank **selected season + selected metric** (and Per 90). Against = bottom 10 by that metric **conceded**. Changing metric resets the preset unless “All teams”. |
@@ -73,6 +75,50 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 
 ## Chronology
 
+### 2026-12-05 — SofaScore warm helper for refresh
+
+**Choice:** Ship double-click `scripts/warm_sofascore.command` + `warm_sofascore.py` (Playwright Chromium) so a non-technical user can unlock SofaScore’s Cloudflare edge, write `.cache/sofascore`, then re-run `refresh.command`. `refresh.sh` prints a reminder when ingest logs lag behind FPL.
+
+**Why:** urllib 403 made SofaScore “refresh” silent-no-op; DevTools paste steps were too technical.
+
+**Where:** `scripts/warm_sofascore.{py,command}`, `scripts/refresh.sh`, `docs/sofascore_pipeline.md`, `docs/dashboard_readme.md`, `requirements.txt` (+ playwright).
+
+**Drawback:** First run may download Chromium; captcha still needs a human click in the opened window.
+
+### 2026-12-05 — Concede by position: SofaScore zones
+
+**Choice:** Page uses SofaScore shot grain (`ss_concede_by_pos.json`): multi-select zones 6-yard / penalty area / outside + SoT only. Shooter position still FPL via `player_map`. Replaces Opta `players_matches` aggregation for this page.
+
+**Why:** Opta has no player-level box split; SofaScore `shot_zone` does (incl. six-yard).
+
+**Where:** `pipeline/sofascore/concede_by_pos.py`, `pipeline/sofascore/serve.py`, `web/concede-by-pos.js`, docs.
+
+**Drawback:** Depends on SofaScore ingest. `refresh.command` runs it, but urllib **403** often freezes cache (currently 2026-27 through ~GW12) until browser-warmed via `warm_sofascore.command`.
+
+### 2026-12-05 — Concede by position: SoT filter; no Opta box split
+
+**Choice:** Add **SoT only** toggle (aggregates Opta `SoT` + `xGOT`). Do not add inside/outside/6-yard multi-select on this page while staying Opta-only: those fields exist on team_match, not player_match, so they cannot split by shooter position without Understat/SofaScore shot grain.
+
+**Why:** User asked for box + SoT filters without US/SS; SoT is available at player grain; box is not.
+
+**Where:** `web/concede-by-pos.js`, `web/index.html`, docs. *(Superseded for data source by SofaScore zones entry above.)*
+
+### 2026-12-05 — Concede by position (FPL Opta)
+
+**Choice:** New Insights page `#insights-concede-by-pos`: shots and xG conceded by shooter’s FPL position (FWD/MID/DEF), with % of team total and sortable columns. Aggregates existing `players_matches.json` (defending team = shooter `opp`).
+
+**Why:** Show which clubs concede more volume/threat from forwards vs midfielders vs defenders using data that `refresh.command` already rebuilds (FPL serving), not SofaScore.
+
+**Where:** `web/concede-by-pos.js`, `web/{index,app,styles}.*`, docs.
+
+### 2026-12-05 — Chances sides: backfill GW1–current (month walk)
+
+**Choice:** WhoScored positional raw must include every finished PL match from GW1 through current. Discover match IDs by walking the Fixtures month picker (Aug → current); do not rely on the default Fixtures HTML (~60 recent/upcoming only). GW assignment uses SofaScore `match_map` with FPL `teams_gw` home rows to fill gaps (e.g. GW13 when SofaScore map lags).
+
+**Why:** First scrape only captured the rolling fixtures window → serving `gw_meta` started at GW7. User needs GW1–current on `#insights-chances-sides`.
+
+**Where:** `data/whoscored/raw/positional_2026-2027.json` (130 matches), `pipeline/whoscored/{ingest_positional,chances_sides}.py`, `serving/ss_chances_sides.json`, docs.
+
 ### 2026-12-01 — Chances sides: WhoScored feeds (fix vs site)
 
 **Choice:** Replace SofaScore shot-derived Attack Sides / Shot Directions / Shot Zones with WhoScored `optamatchstatfeed` types 2 / 6 / 7. Serving schema v2 uses per-match `home`/`away` triads; UI aggregates `matches[]`. GW from SofaScore `match_map` home/away codes.
@@ -81,7 +127,7 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 
 **Where:** `data/whoscored/raw/positional_2026-2027.json`, `data/whoscored/maps/team_map.csv`, `pipeline/whoscored/chances_sides.py`, `serving/ss_chances_sides.json`, `web/chances-sides.js`, docs.
 
-**Drawback:** Coverage is scraped finished matches only (currently 2026-27 GW7–12); early GWs need a further scrape. Cloudflare may require browser-warmed XHR for refresh.
+**Drawback:** Cloudflare may require browser-warmed XHR for refresh; fixture discovery must walk months (see 2026-12-05).
 
 ### 2026-12-01 — Chances sides: for/against, league table, L/C/R directions
 

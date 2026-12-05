@@ -18,14 +18,22 @@ After filling `player_code` on the mapping worksheet, run `--maps-only` then `.v
 
 `scripts/refresh.sh` runs SofaScore **after** FPL serving. If SofaScore fails, FPL + Understat serving still complete.
 
-Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often returns **403** (Cloudflare / Turnstile). Ingest reuses `.cache/sofascore` and keeps existing masters on failure — so a stale events-index silently freezes sides/treemap at an old GW. Client always sends `X-Requested-With: XMLHttpRequest` (required by SofaScore’s edge). When live fetch still 403s:
+Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often returns **403** (Cloudflare / Turnstile). Ingest reuses `.cache/sofascore` and keeps existing masters on failure — so a stale events-index silently freezes sides/treemap/concede-by-pos at an old GW. Client always sends `X-Requested-With: XMLHttpRequest` (required by SofaScore’s edge).
 
-1. Open `https://www.sofascore.com/` in a real browser (solve captcha if shown).
-2. From DevTools console on that origin, `fetch('/api/v1/unique-tournament/17/season/96668/events/last/0', {headers:{'X-Requested-With':'XMLHttpRequest'}, credentials:'include'})` should return JSON.
-3. Save refreshed `events-index.json` under `.cache/sofascore/unique-tournament/17/season/2026-2027/` and shotmap/lineups under `.cache/sofascore/event/<id>/`.
-4. Run `.venv/bin/python build_sofascore.py` (**without** `--refresh` if urllib still 403s — `--refresh` would try live and fall back).
+### Non-technical fix (preferred)
 
-Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Season ids: 2025-2026 = `76986`, 2026-2027 = `96668`.
+1. Double-click **`scripts/warm_sofascore.command`**.
+2. Your **real Google Chrome** opens on SofaScore (a separate warmer profile — your everyday tabs stay put). If you see a captcha / “verify you are human”, complete it there and leave the window open until the Premier League page looks normal.
+3. Wait until the Terminal says **DONE**.
+4. Double-click **`scripts/refresh.command`** and choose **1** (data only) or **3** (data + publish).
+
+If the captcha says **Access denied**, refresh once (Cmd+R), wait a few seconds, and try the checkbox again. The warmer uses system Chrome over CDP because Playwright’s bundled Chromium is often blocked by Cloudflare. API pulls use absolute `https://www.sofascore.com/api/v1/...` URLs, with a **navigate-to-JSON** fallback when scripted `fetch` soft-404s.
+
+`warm_sofascore.py` pulls the events index + missing shotmaps/lineups into `.cache/sofascore`. After that, `build_sofascore.py` (or `refresh.command`) can rebuild from cache even when urllib still 403s.
+
+CLI equivalent: `.venv/bin/python scripts/warm_sofascore.py` (add `--force` to re-download shotmaps).
+
+Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs; `refresh.sh` then reminds you to run the warmer. Season ids: 2025-2026 = `76986`, 2026-2027 = `96668`.
 
 ## Layout
 
@@ -43,6 +51,7 @@ Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Seaso
 | `serving/ss_team_timing.json` | Match clock |
 | `serving/ss_team_side_channels.json` | SofaScore sides |
 | `serving/ss_chances_sides.json` | Built by WhoScored (`pipeline/whoscored/chances_sides.py`), not SofaScore shots |
+| `serving/ss_concede_by_pos.json` | Shots conceded by FPL position + shot_zone (6-yard / box / outside) |
 
 ## Pages
 
@@ -50,7 +59,8 @@ Ingest logs a warning when SofaScore finished rounds lag FPL finished GWs. Seaso
 |---|---|---|
 | `#insights-sofascore` | `ss_shot_treemap.json`, `ss_team_timing.json` | Treemap, situation, against (situation only), timing. No last-action / tempo. |
 | `#insights-sofascore-sides` | `ss_team_side_channels.json` | Table + dual pitch. Spider remains Opta. |
-| `#insights-chances-sides` | `ss_chances_sides.json` | WhoScored positional feeds (types 2/6/7); GW + Home/Away. |
+| `#insights-chances-sides` | `ss_chances_sides.json` | WhoScored positional feeds (types 2/6/7); GW1–current via month-walk ingest; Home/Away. |
+| `#insights-concede-by-pos` | `ss_concede_by_pos.json` | Conceded Sh/xG by FPL position; SofaScore zones + SoT. |
 
 Player tables: optional group **SofaScore only** (`BCC_sf`, `BCM_sf`, `SiB_sf`, `BCT_xg`). `BCC_sf`/`BCM_sf` are native lineup big chances; `SiB_sf` from shot zones; **`BCT_xg`** = shots with xG > 0.3 (proxy tip on hover). Null only when that player is still unmapped — never filled with 0. Unmapped shooters still appear on SofaScore treemap. No native `BCS_sf` / `BCT_sf`. Lineup normalize prefers singular `keyPass` (not used on site).
 

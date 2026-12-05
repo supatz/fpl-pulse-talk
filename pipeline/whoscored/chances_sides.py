@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "whoscored" / "raw" / "positional_2026-2027.json"
 TEAM_MAP = ROOT / "data" / "whoscored" / "maps" / "team_map.csv"
 SS_MATCH_MAP = ROOT / "data" / "sofascore" / "maps" / "match_map.csv"
+TEAMS_GW = ROOT / "web" / "data" / "teams_gw.json"
 SERVING = ROOT / "serving" / "ss_chances_sides.json"
 WEB = ROOT / "web" / "data" / "ss_chances_sides.json"
 
@@ -36,19 +37,38 @@ def load_team_map() -> dict[int, dict]:
 
 
 def load_gw_lookup() -> dict[tuple[str, int, int], int]:
-    """(season, home_code, away_code) -> gw from SofaScore/FPL match map."""
+    """(season, home_code, away_code) -> gw.
+
+    Prefer SofaScore match_map; fill gaps from FPL teams_gw (home rows) so
+    WhoScored coverage is not capped when SofaScore mapping lags.
+    """
     out: dict[tuple[str, int, int], int] = {}
-    if not SS_MATCH_MAP.exists():
-        return out
-    with SS_MATCH_MAP.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
+    if SS_MATCH_MAP.exists():
+        with SS_MATCH_MAP.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                try:
+                    season = r["season"]
+                    hc, ac = int(r["home_code"]), int(r["away_code"])
+                    gw = int(r["gw"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                out[(season, hc, ac)] = gw
+    if TEAMS_GW.exists():
+        try:
+            rows = json.loads(TEAMS_GW.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            rows = []
+        for r in rows:
+            if not r.get("is_home"):
+                continue
             try:
-                season = r["season"]
-                hc, ac = int(r["home_code"]), int(r["away_code"])
+                season = str(r["season"])
+                hc = int(r["team_code"])
+                ac = int(r["opponent_code"])
                 gw = int(r["gw"])
             except (KeyError, TypeError, ValueError):
                 continue
-            out[(season, hc, ac)] = gw
+            out.setdefault((season, hc, ac), gw)
     return out
 
 

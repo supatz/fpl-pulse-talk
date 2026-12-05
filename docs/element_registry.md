@@ -6,7 +6,7 @@ The italic **i** appears only when you hover a named label (not on changing valu
 |---|---|
 | `nav.*` | Sidebar and page links |
 | `nav.collapse` / `nav.topbar` | Collapse control and workspace bar |
-| `nav.insights.players` / `.matches` / `.teams` / `.understat` / `.sofascore` / `.sofascore_sides` / `.chances_sides` / `.fpl_treemap` / `.player_performance` / `.team_performance` / `.player_comparison` | Insights subpages |
+| `nav.insights.players` / `.matches` / `.teams` / `.understat` / `.sofascore` / `.sofascore_sides` / `.chances_sides` / `.concede_by_pos` / `.fpl_treemap` / `.player_performance` / `.team_performance` / `.player_comparison` | Insights subpages |
 | `home.title` / `home.meta` / `home.jumps` | Home |
 | `fixtures.title` / `fixtures.gwlabel` / `fixtures.controls` | Fixtures heading and GW note |
 | `fixtures.filter.competition` | Fixtures competition (multi-select) |
@@ -33,6 +33,7 @@ The italic **i** appears only when you hover a named label (not on changing valu
 | `insights.understat.title` | Understat page heading |
 | `insights.sofascore.title` / `insights.sofascore_sides.title` | SofaScore explore headings |
 | `insights.chances_sides.title` | WhoScored positional (Attack / Directions / Zones) |
+| `insights.concede_by_pos.title` | SofaScore shots/xG conceded by FPL shooter position + zones |
 | `shots.*` | Understat explore chrome (views, filters, chart) |
 | `ss.shots.*` / `ss.team_sides.*` | SofaScore explore chrome |
 | `shots.drawer` | Player/team shot-mix drawer |

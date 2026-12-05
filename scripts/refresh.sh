@@ -52,6 +52,13 @@ refresh_dataset() {
     echo "Partial refresh: FPL serving updated; Understat, PL merge, and/or SofaScore did not fully succeed."
     echo "Check network (understat.com / api.sofascore.com), then re-run option 1 or 3."
   fi
+  # SofaScore often “succeeds” from stale cache after HTTP 403 — nudge the warmer.
+  if grep -q "likely API 403 / stale" "$ROOT/logs/sofascore_refresh.log" 2>/dev/null; then
+    echo
+    echo "SofaScore looks behind FPL (stale cache / 403)."
+    echo "Fix: double-click scripts/warm_sofascore.command, wait for DONE,"
+    echo "then run this refresh again (option 1 or 3)."
+  fi
 }
 
 publish_git() {

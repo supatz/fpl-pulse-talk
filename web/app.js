@@ -35,6 +35,7 @@ const PAGES = [
   "insights-sofascore",
   "insights-sofascore-sides",
   "insights-chances-sides",
+  "insights-concede-by-pos",
   "insights-fpl-treemap",
   "insights-player-performance",
   "insights-team-performance",
@@ -51,6 +52,7 @@ const INSIGHT_PAGES = [
   "insights-sofascore",
   "insights-sofascore-sides",
   "insights-chances-sides",
+  "insights-concede-by-pos",
   "insights-fpl-treemap",
   "insights-player-performance",
   "insights-team-performance",
@@ -86,6 +88,7 @@ const PAGE_TITLES = {
   "insights-sofascore": "Insights · SofaScore",
   "insights-sofascore-sides": "Insights · SofaScore sides",
   "insights-chances-sides": "Insights · Chances created sides",
+  "insights-concede-by-pos": "Insights · Concede by position",
   "insights-fpl-treemap": "Insights · FPL treemap",
   "insights-player-performance": "Insights · Player performances",
   "insights-team-performance": "Insights · Team performances",
@@ -242,6 +245,16 @@ function showPage(id) {
       } catch (err) {
         const status = document.getElementById("ccs-status");
         if (status) status.textContent = `Chances created sides failed to start: ${err.message}`;
+      }
+    });
+  }
+  if (page === "insights-concede-by-pos") {
+    requestAnimationFrame(() => {
+      try {
+        window.initConcedeByPos?.();
+      } catch (err) {
+        const status = document.getElementById("cbp-status");
+        if (status) status.textContent = `Concede by position failed to start: ${err.message}`;
       }
     });
   }

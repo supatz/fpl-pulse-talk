@@ -5,3 +5,4 @@ scipy>=1.11
 pytest>=8
 rapidfuzz>=3.9
 understatapi>=0.7.1
+playwright>=1.49

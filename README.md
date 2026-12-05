@@ -47,6 +47,7 @@ Enable the Monday / Thursday schedule (08:00 local time):
 | Scheduled (after install) | Monday and Thursday 08:00 **dataset only**, or `launchctl start com.fpl.masterdataset.refresh` |
 | Ignore cache, rebuild all | `.venv/bin/python build.py --full` |
 | Dashboard JSON only | `.venv/bin/python build.py --serving-only` |
+| SofaScore stuck / old GW | Double-click `scripts/warm_sofascore.command` (solve captcha if shown → wait for DONE), then `refresh.command` again |
 | SofaScore ingest + serving | `.venv/bin/python build_sofascore.py --refresh` |
 | SofaScore maps + worksheet | `.venv/bin/python build_sofascore.py --maps-only` then `build_serving.py` |
 | PL merge (maps + player-match parquet) | `.venv/bin/python build_pl_merge.py` |

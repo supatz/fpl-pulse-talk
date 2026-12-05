@@ -1,6 +1,6 @@
 # FPL master datasets — data dictionary
 
-Generated `2026-12-04T10:00:28Z`.
+Generated `2026-12-05T11:01:15Z`.
 
 Source: public [`olbauday/FPL-Core-Insights`](https://github.com/olbauday/FPL-Core-Insights).
 
@@ -10,80 +10,80 @@ Missing values are null, never filled with zero. `player_id` is season-scoped;
 
 ## `player_match`
 
-Rows: **23,254**. Columns: **114**.
+Rows: **23,294**. Columns: **114**.
 
 | Column | Dtype | Nulls | Notes |
 |---|---|---:|---|
 | `player_id` | `Int64` | 0 (0.0%) | Season-scoped FPL player id. Do not join across seasons. |
 | `match_id` | `String` | 0 (0.0%) | Stable match identifier from the source repo. |
 | `minutes` | `Float64` | 62 (0.3%) | Minutes played (Opta/match layer). Missing is unknown, not zero. |
-| `goals` | `Float64` | 2,194 (9.4%) |  |
-| `assists` | `Float64` | 2,272 (9.8%) |  |
-| `total_shots` | `Float64` | 4,928 (21.2%) |  |
-| `xg` | `Float64` | 5,169 (22.2%) | Opta/match-layer expected goals. Distinct from FPL expected_goals and shot-model xG. |
-| `xa` | `Float64` | 4,043 (17.4%) | Opta expected assists. |
-| `shots_on_target` | `Float64` | 4,928 (21.2%) |  |
-| `successful_dribbles` | `String` | 7,884 (33.9%) |  |
-| `big_chances_missed` | `String` | 8,212 (35.3%) |  |
-| `touches_opposition_box` | `Float64` | 2,602 (11.2%) |  |
-| `touches` | `Float64` | 1,872 (8.1%) |  |
-| `accurate_passes` | `Float64` | 2,274 (9.8%) |  |
-| `accurate_passes_percent` | `Float64` | 2,368 (10.2%) |  |
-| `chances_created` | `Float64` | 2,254 (9.7%) |  |
-| `final_third_passes` | `Float64` | 3,394 (14.6%) |  |
-| `accurate_crosses` | `Float64` | 5,338 (23.0%) |  |
-| `accurate_crosses_percent` | `Float64` | 5,373 (23.1%) |  |
-| `accurate_long_balls` | `Float64` | 4,116 (17.7%) |  |
-| `accurate_long_balls_percent` | `Float64` | 4,151 (17.9%) |  |
-| `tackles_won` | `Float64` | 1,872 (8.1%) |  |
-| `interceptions` | `Float64` | 1,872 (8.1%) |  |
-| `recoveries` | `Float64` | 1,872 (8.1%) |  |
-| `blocks` | `Float64` | 2,602 (11.2%) |  |
-| `clearances` | `Float64` | 1,872 (8.1%) |  |
-| `headed_clearances` | `Float64` | 6,001 (25.8%) |  |
-| `dribbled_past` | `Float64` | 2,602 (11.2%) |  |
-| `duels_won` | `Float64` | 2,913 (12.5%) |  |
-| `duels_lost` | `Float64` | 2,958 (12.7%) |  |
-| `ground_duels_won` | `Float64` | 2,671 (11.5%) |  |
-| `ground_duels_won_percent` | `Float64` | 2,671 (11.5%) |  |
-| `aerial_duels_won` | `Float64` | 2,214 (9.5%) |  |
-| `aerial_duels_won_percent` | `Float64` | 4,040 (17.4%) |  |
-| `was_fouled` | `Float64` | 5,212 (22.4%) |  |
-| `fouls_committed` | `Float64` | 1,872 (8.1%) |  |
-| `saves` | `Float64` | 7,482 (32.2%) |  |
-| `goals_conceded` | `Float64` | 7,482 (32.2%) |  |
-| `xgot_faced` | `String` | 7,863 (33.8%) |  |
-| `goals_prevented` | `String` | 7,863 (33.8%) |  |
-| `sweeper_actions` | `Float64` | 7,810 (33.6%) |  |
-| `gk_accurate_passes` | `Float64` | 7,810 (33.6%) |  |
-| `gk_accurate_long_balls` | `Float64` | 7,814 (33.6%) |  |
-| `dispossessed` | `String` | 2,587 (11.1%) |  |
-| `high_claim` | `Float64` | 7,810 (33.6%) |  |
-| `saves_inside_box` | `Float64` | 7,810 (33.6%) |  |
-| `offsides` | `String` | 8,212 (35.3%) |  |
-| `successful_dribbles_percent` | `String` | 7,919 (34.1%) |  |
-| `tackles_won_percent` | `String` | 7,919 (34.1%) |  |
-| `xgot` | `Float64` | 6,660 (28.6%) |  |
-| `tackles` | `String` | 7,884 (33.9%) |  |
-| `start_min` | `Int64` | 1,919 (8.3%) |  |
-| `finish_min` | `Int64` | 1,919 (8.3%) |  |
-| `team_goals_conceded` | `Int64` | 314 (1.4%) |  |
+| `goals` | `Float64` | 2,205 (9.5%) |  |
+| `assists` | `Float64` | 2,283 (9.8%) |  |
+| `total_shots` | `Float64` | 4,954 (21.3%) |  |
+| `xg` | `Float64` | 5,195 (22.3%) | Opta/match-layer expected goals. Distinct from FPL expected_goals and shot-model xG. |
+| `xa` | `Float64` | 4,057 (17.4%) | Opta expected assists. |
+| `shots_on_target` | `Float64` | 4,954 (21.3%) |  |
+| `successful_dribbles` | `String` | 7,924 (34.0%) |  |
+| `big_chances_missed` | `String` | 8,252 (35.4%) |  |
+| `touches_opposition_box` | `Float64` | 2,613 (11.2%) |  |
+| `touches` | `Float64` | 1,881 (8.1%) |  |
+| `accurate_passes` | `Float64` | 2,285 (9.8%) |  |
+| `accurate_passes_percent` | `Float64` | 2,380 (10.2%) |  |
+| `chances_created` | `Float64` | 2,265 (9.7%) |  |
+| `final_third_passes` | `Float64` | 3,411 (14.6%) |  |
+| `accurate_crosses` | `Float64` | 5,365 (23.0%) |  |
+| `accurate_crosses_percent` | `Float64` | 5,400 (23.2%) |  |
+| `accurate_long_balls` | `Float64` | 4,136 (17.8%) |  |
+| `accurate_long_balls_percent` | `Float64` | 4,171 (17.9%) |  |
+| `tackles_won` | `Float64` | 1,881 (8.1%) |  |
+| `interceptions` | `Float64` | 1,881 (8.1%) |  |
+| `recoveries` | `Float64` | 1,881 (8.1%) |  |
+| `blocks` | `Float64` | 2,613 (11.2%) |  |
+| `clearances` | `Float64` | 1,881 (8.1%) |  |
+| `headed_clearances` | `Float64` | 6,033 (25.9%) |  |
+| `dribbled_past` | `Float64` | 2,613 (11.2%) |  |
+| `duels_won` | `Float64` | 2,927 (12.6%) |  |
+| `duels_lost` | `Float64` | 2,972 (12.8%) |  |
+| `ground_duels_won` | `Float64` | 2,684 (11.5%) |  |
+| `ground_duels_won_percent` | `Float64` | 2,684 (11.5%) |  |
+| `aerial_duels_won` | `Float64` | 2,225 (9.6%) |  |
+| `aerial_duels_won_percent` | `Float64` | 4,058 (17.4%) |  |
+| `was_fouled` | `Float64` | 5,236 (22.5%) |  |
+| `fouls_committed` | `Float64` | 1,881 (8.1%) |  |
+| `saves` | `Float64` | 7,520 (32.3%) |  |
+| `goals_conceded` | `Float64` | 7,520 (32.3%) |  |
+| `xgot_faced` | `String` | 7,901 (33.9%) |  |
+| `goals_prevented` | `String` | 7,901 (33.9%) |  |
+| `sweeper_actions` | `Float64` | 7,848 (33.7%) |  |
+| `gk_accurate_passes` | `Float64` | 7,848 (33.7%) |  |
+| `gk_accurate_long_balls` | `Float64` | 7,852 (33.7%) |  |
+| `dispossessed` | `String` | 2,598 (11.2%) |  |
+| `high_claim` | `Float64` | 7,848 (33.7%) |  |
+| `saves_inside_box` | `Float64` | 7,848 (33.7%) |  |
+| `offsides` | `String` | 8,252 (35.4%) |  |
+| `successful_dribbles_percent` | `String` | 7,959 (34.2%) |  |
+| `tackles_won_percent` | `String` | 7,959 (34.2%) |  |
+| `xgot` | `Float64` | 6,695 (28.7%) |  |
+| `tackles` | `String` | 7,924 (34.0%) |  |
+| `start_min` | `Int64` | 1,928 (8.3%) |  |
+| `finish_min` | `Int64` | 1,928 (8.3%) |  |
+| `team_goals_conceded` | `Int64` | 314 (1.3%) |  |
 | `penalties_scored` | `Float64` | 46 (0.2%) |  |
 | `penalties_missed` | `Int64` | 21 (0.1%) |  |
-| `top_speed` | `String` | 16,497 (70.9%) |  |
-| `distance_covered` | `String` | 16,497 (70.9%) |  |
-| `walking_distance` | `String` | 20,469 (88.0%) |  |
-| `running_distance` | `String` | 16,497 (70.9%) |  |
-| `sprinting_distance` | `String` | 16,671 (71.7%) |  |
-| `number_of_sprints` | `String` | 16,840 (72.4%) |  |
-| `defensive_contributions` | `String` | 8,414 (36.2%) |  |
+| `top_speed` | `String` | 16,506 (70.9%) |  |
+| `distance_covered` | `String` | 16,506 (70.9%) |  |
+| `walking_distance` | `String` | 20,509 (88.0%) |  |
+| `running_distance` | `String` | 16,506 (70.9%) |  |
+| `sprinting_distance` | `String` | 16,681 (71.6%) |  |
+| `number_of_sprints` | `String` | 16,852 (72.3%) |  |
+| `defensive_contributions` | `String` | 8,454 (36.3%) |  |
 | `player_code` | `Int64` | 0 (0.0%) | Stable cross-season player identity. |
 | `web_name` | `String` | 0 (0.0%) |  |
 | `position` | `String` | 0 (0.0%) |  |
 | `team_code` | `Int64` | 0 (0.0%) | Stable club code (teams.code), not season id. |
 | `gw` | `Int64` | 0 (0.0%) | FPL gameweek from the GW folder number (includes 0 for pre-season). |
 | `competition` | `String` | 0 (0.0%) | Tournament folder name. Dashboard filters; ingest keeps every competition. |
-| `home_team` | `Int64` | 1,875 (8.1%) |  |
+| `home_team` | `Int64` | 1,875 (8.0%) |  |
 | `away_team` | `Int64` | 2,235 (9.6%) |  |
 | `home_score` | `Float64` | 0 (0.0%) |  |
 | `away_score` | `Float64` | 0 (0.0%) |  |
@@ -92,35 +92,35 @@ Rows: **23,254**. Columns: **114**.
 | `tournament` | `String` | 0 (0.0%) |  |
 | `match_gw` | `Int64` | 0 (0.0%) |  |
 | `kickoff_utc` | `String` | 749 (3.2%) |  |
-| `is_home` | `Boolean` | 1,875 (8.1%) | True if the row's team/player is the home side. |
+| `is_home` | `Boolean` | 1,875 (8.0%) | True if the row's team/player is the home side. |
 | `opponent_code` | `Int64` | 4,279 (18.4%) | Opponent club code. |
 | `team_goals_for` | `Float64` | 253 (1.1%) |  |
 | `team_goals_against` | `Float64` | 253 (1.1%) |  |
 | `venue` | `String` | 0 (0.0%) | H or A. |
 | `result` | `String` | 253 (1.1%) |  |
-| `started` | `Boolean` | 9,754 (41.9%) |  |
-| `formation` | `String` | 9,754 (41.9%) |  |
-| `lineup_status` | `String` | 9,754 (41.9%) |  |
-| `lineup_team_code` | `Int64` | 9,754 (41.9%) |  |
-| `rating` | `Float64` | 10,677 (45.9%) |  |
-| `yellow_cards` | `Float64` | 10,438 (44.9%) |  |
-| `red_cards` | `Float64` | 10,438 (44.9%) |  |
-| `np_xg` | `Float64` | 15,250 (65.6%) | Non-penalty xG from FPL-Core shots (situation != penalty) joined on match_id + player_id. Serving fills gaps with xG − 0.79 × penalties_scored when the shot join is null. |
-| `set_piece_xg` | `Float64` | 15,250 (65.6%) | Shot-model xG on set-piece situations. |
-| `open_play_xg` | `Float64` | 15,250 (65.6%) | Shot-model xG on open-play situations. |
-| `penalty_shots` | `UInt32` | 15,250 (65.6%) |  |
+| `started` | `Boolean` | 9,794 (42.0%) |  |
+| `formation` | `String` | 9,794 (42.0%) |  |
+| `lineup_status` | `String` | 9,794 (42.0%) |  |
+| `lineup_team_code` | `Int64` | 9,794 (42.0%) |  |
+| `rating` | `Float64` | 10,717 (46.0%) |  |
+| `yellow_cards` | `Float64` | 10,478 (45.0%) |  |
+| `red_cards` | `Float64` | 10,478 (45.0%) |  |
+| `np_xg` | `Float64` | 15,277 (65.6%) | Non-penalty xG from FPL-Core shots (situation != penalty) joined on match_id + player_id. Serving fills gaps with xG − 0.79 × penalties_scored when the shot join is null. |
+| `set_piece_xg` | `Float64` | 15,277 (65.6%) | Shot-model xG on set-piece situations. |
+| `open_play_xg` | `Float64` | 15,277 (65.6%) | Shot-model xG on open-play situations. |
+| `penalty_shots` | `UInt32` | 15,277 (65.6%) |  |
 | `own_goals` | `Float64` | 1,042 (4.5%) |  |
 | `season` | `String` | 0 (0.0%) | Season folder name (YYYY-YYYY). |
-| `corners` | `String` | 23,254 (100.0%) |  |
+| `corners` | `String` | 23,294 (100.0%) |  |
 | `fpl_points` | `Float64` | 1,042 (4.5%) | FPL gameweek points attached for convenience. Authoritative series is player_gw. Do not sum on DGW rows. |
 | `bonus` | `Float64` | 1,042 (4.5%) |  |
 | `bps` | `Float64` | 1,042 (4.5%) |  |
 | `now_cost` | `Float64` | 1,042 (4.5%) | FPL price in £m as a decimal (e.g. 7.0). Do not divide by 10. |
 | `selected_by_percent` | `Float64` | 1,042 (4.5%) |  |
 | `form` | `Float64` | 1,042 (4.5%) |  |
-| `penalties_order` | `String` | 20,826 (89.6%) |  |
-| `direct_freekicks_order` | `String` | 20,666 (88.9%) |  |
-| `corners_and_indirect_freekicks_order` | `String` | 19,794 (85.1%) |  |
+| `penalties_order` | `String` | 20,859 (89.5%) |  |
+| `direct_freekicks_order` | `String` | 20,700 (88.9%) |  |
+| `corners_and_indirect_freekicks_order` | `String` | 19,826 (85.1%) |  |
 | `status` | `String` | 1,042 (4.5%) |  |
 | `gw_match_index` | `Int64` | 0 (0.0%) | 1-based index of this match within the player's GW. |
 | `gw_match_count` | `UInt32` | 0 (0.0%) | Player-match rows for this player in the GW (all competitions). |
@@ -205,80 +205,80 @@ Rows: **1,928**. Columns: **115**.
 | `goals_for` | `Float64` | 538 (27.9%) |  |
 | `goals_against` | `Float64` | 538 (27.9%) |  |
 | `elo` | `Float64` | 1,002 (52.0%) |  |
-| `possession` | `Float64` | 620 (32.2%) |  |
-| `xg` | `Float64` | 621 (32.2%) | Opta/match-layer expected goals. Distinct from FPL expected_goals and shot-model xG. |
-| `np_xg` | `Float64` | 655 (34.0%) | Non-penalty xG from FPL-Core shots (situation != penalty) joined on match_id + player_id. Serving fills gaps with xG − 0.79 × penalties_scored when the shot join is null. |
-| `xg_open_play` | `String` | 649 (33.7%) |  |
-| `xg_set_play` | `String` | 649 (33.7%) |  |
-| `xgot` | `Float64` | 649 (33.7%) |  |
-| `total_shots` | `String` | 614 (31.8%) |  |
-| `shots_on_target` | `String` | 614 (31.8%) |  |
-| `shots_inside_box` | `String` | 615 (31.9%) |  |
-| `shots_outside_box` | `String` | 615 (31.9%) |  |
-| `big_chances` | `String` | 615 (31.9%) |  |
-| `big_chances_missed` | `String` | 615 (31.9%) |  |
-| `touches_in_opposition_box` | `String` | 615 (31.9%) |  |
-| `corners` | `String` | 614 (31.8%) |  |
-| `accurate_passes` | `String` | 615 (31.9%) |  |
-| `accurate_passes_pct` | `String` | 615 (31.9%) |  |
-| `accurate_long_balls` | `String` | 615 (31.9%) |  |
-| `accurate_long_balls_pct` | `String` | 615 (31.9%) |  |
-| `accurate_crosses` | `String` | 615 (31.9%) |  |
-| `accurate_crosses_pct` | `String` | 615 (31.9%) |  |
-| `tackles_won` | `String` | 624 (32.4%) |  |
+| `possession` | `Float64` | 618 (32.1%) |  |
+| `xg` | `Float64` | 619 (32.1%) | Opta/match-layer expected goals. Distinct from FPL expected_goals and shot-model xG. |
+| `np_xg` | `Float64` | 653 (33.9%) | Non-penalty xG from FPL-Core shots (situation != penalty) joined on match_id + player_id. Serving fills gaps with xG − 0.79 × penalties_scored when the shot join is null. |
+| `xg_open_play` | `String` | 647 (33.6%) |  |
+| `xg_set_play` | `String` | 647 (33.6%) |  |
+| `xgot` | `Float64` | 647 (33.6%) |  |
+| `total_shots` | `String` | 612 (31.7%) |  |
+| `shots_on_target` | `String` | 612 (31.7%) |  |
+| `shots_inside_box` | `String` | 613 (31.8%) |  |
+| `shots_outside_box` | `String` | 613 (31.8%) |  |
+| `big_chances` | `String` | 613 (31.8%) |  |
+| `big_chances_missed` | `String` | 613 (31.8%) |  |
+| `touches_in_opposition_box` | `String` | 613 (31.8%) |  |
+| `corners` | `String` | 612 (31.7%) |  |
+| `accurate_passes` | `String` | 613 (31.8%) |  |
+| `accurate_passes_pct` | `String` | 613 (31.8%) |  |
+| `accurate_long_balls` | `String` | 613 (31.8%) |  |
+| `accurate_long_balls_pct` | `String` | 613 (31.8%) |  |
+| `accurate_crosses` | `String` | 613 (31.8%) |  |
+| `accurate_crosses_pct` | `String` | 613 (31.8%) |  |
+| `tackles_won` | `String` | 622 (32.3%) |  |
 | `tackles_won_pct` | `String` | 1,017 (52.7%) |  |
-| `interceptions` | `String` | 615 (31.9%) |  |
-| `blocks` | `String` | 619 (32.1%) |  |
-| `clearances` | `String` | 615 (31.9%) |  |
-| `duels_won` | `String` | 619 (32.1%) |  |
-| `aerial_duels_won` | `String` | 615 (31.9%) |  |
-| `aerial_duels_won_pct` | `String` | 615 (31.9%) |  |
-| `ground_duels_won` | `String` | 615 (31.9%) |  |
-| `ground_duels_won_pct` | `String` | 616 (32.0%) |  |
-| `fouls_committed` | `String` | 615 (31.9%) |  |
-| `offsides` | `String` | 615 (31.9%) |  |
-| `yellow_cards` | `String` | 617 (32.0%) |  |
-| `red_cards` | `String` | 618 (32.1%) |  |
-| `keeper_saves` | `String` | 615 (31.9%) |  |
-| `successful_dribbles` | `String` | 615 (31.9%) |  |
-| `successful_dribbles_pct` | `String` | 615 (31.9%) |  |
-| `possession_against` | `String` | 620 (32.2%) |  |
-| `xga` | `Float64` | 621 (32.2%) | Expected goals against (opponent xG) on team_match. |
-| `np_xg_against` | `String` | 655 (34.0%) |  |
-| `xg_open_play_against` | `String` | 649 (33.7%) |  |
-| `xg_set_play_against` | `String` | 649 (33.7%) |  |
-| `xgot_against` | `String` | 649 (33.7%) |  |
-| `shots_conceded` | `String` | 614 (31.8%) |  |
-| `sot_conceded` | `String` | 614 (31.8%) |  |
-| `shots_inside_box_against` | `String` | 615 (31.9%) |  |
-| `shots_outside_box_against` | `String` | 615 (31.9%) |  |
-| `big_chances_conceded` | `String` | 615 (31.9%) |  |
-| `big_chances_missed_against` | `String` | 615 (31.9%) |  |
-| `touches_in_opposition_box_against` | `String` | 615 (31.9%) |  |
-| `corners_against` | `String` | 614 (31.8%) |  |
-| `accurate_passes_against` | `String` | 615 (31.9%) |  |
-| `accurate_passes_pct_against` | `String` | 615 (31.9%) |  |
-| `accurate_long_balls_against` | `String` | 615 (31.9%) |  |
-| `accurate_long_balls_pct_against` | `String` | 615 (31.9%) |  |
-| `accurate_crosses_against` | `String` | 615 (31.9%) |  |
-| `accurate_crosses_pct_against` | `String` | 615 (31.9%) |  |
-| `tackles_won_against` | `String` | 624 (32.4%) |  |
+| `interceptions` | `String` | 613 (31.8%) |  |
+| `blocks` | `String` | 617 (32.0%) |  |
+| `clearances` | `String` | 613 (31.8%) |  |
+| `duels_won` | `String` | 617 (32.0%) |  |
+| `aerial_duels_won` | `String` | 613 (31.8%) |  |
+| `aerial_duels_won_pct` | `String` | 613 (31.8%) |  |
+| `ground_duels_won` | `String` | 613 (31.8%) |  |
+| `ground_duels_won_pct` | `String` | 614 (31.8%) |  |
+| `fouls_committed` | `String` | 613 (31.8%) |  |
+| `offsides` | `String` | 613 (31.8%) |  |
+| `yellow_cards` | `String` | 615 (31.9%) |  |
+| `red_cards` | `String` | 616 (32.0%) |  |
+| `keeper_saves` | `String` | 613 (31.8%) |  |
+| `successful_dribbles` | `String` | 613 (31.8%) |  |
+| `successful_dribbles_pct` | `String` | 613 (31.8%) |  |
+| `possession_against` | `String` | 618 (32.1%) |  |
+| `xga` | `Float64` | 619 (32.1%) | Expected goals against (opponent xG) on team_match. |
+| `np_xg_against` | `String` | 653 (33.9%) |  |
+| `xg_open_play_against` | `String` | 647 (33.6%) |  |
+| `xg_set_play_against` | `String` | 647 (33.6%) |  |
+| `xgot_against` | `String` | 647 (33.6%) |  |
+| `shots_conceded` | `String` | 612 (31.7%) |  |
+| `sot_conceded` | `String` | 612 (31.7%) |  |
+| `shots_inside_box_against` | `String` | 613 (31.8%) |  |
+| `shots_outside_box_against` | `String` | 613 (31.8%) |  |
+| `big_chances_conceded` | `String` | 613 (31.8%) |  |
+| `big_chances_missed_against` | `String` | 613 (31.8%) |  |
+| `touches_in_opposition_box_against` | `String` | 613 (31.8%) |  |
+| `corners_against` | `String` | 612 (31.7%) |  |
+| `accurate_passes_against` | `String` | 613 (31.8%) |  |
+| `accurate_passes_pct_against` | `String` | 613 (31.8%) |  |
+| `accurate_long_balls_against` | `String` | 613 (31.8%) |  |
+| `accurate_long_balls_pct_against` | `String` | 613 (31.8%) |  |
+| `accurate_crosses_against` | `String` | 613 (31.8%) |  |
+| `accurate_crosses_pct_against` | `String` | 613 (31.8%) |  |
+| `tackles_won_against` | `String` | 622 (32.3%) |  |
 | `tackles_won_pct_against` | `String` | 1,017 (52.7%) |  |
-| `interceptions_against` | `String` | 615 (31.9%) |  |
-| `blocks_against` | `String` | 619 (32.1%) |  |
-| `clearances_against` | `String` | 615 (31.9%) |  |
-| `duels_won_against` | `String` | 619 (32.1%) |  |
-| `aerial_duels_won_against` | `String` | 615 (31.9%) |  |
-| `aerial_duels_won_pct_against` | `String` | 615 (31.9%) |  |
-| `ground_duels_won_against` | `String` | 615 (31.9%) |  |
-| `ground_duels_won_pct_against` | `String` | 616 (32.0%) |  |
-| `fouls_committed_against` | `String` | 615 (31.9%) |  |
-| `offsides_against` | `String` | 615 (31.9%) |  |
-| `yellow_cards_against` | `String` | 617 (32.0%) |  |
-| `red_cards_against` | `String` | 618 (32.1%) |  |
-| `keeper_saves_against` | `String` | 615 (31.9%) |  |
-| `successful_dribbles_against` | `String` | 615 (31.9%) |  |
-| `successful_dribbles_pct_against` | `String` | 615 (31.9%) |  |
+| `interceptions_against` | `String` | 613 (31.8%) |  |
+| `blocks_against` | `String` | 617 (32.0%) |  |
+| `clearances_against` | `String` | 613 (31.8%) |  |
+| `duels_won_against` | `String` | 617 (32.0%) |  |
+| `aerial_duels_won_against` | `String` | 613 (31.8%) |  |
+| `aerial_duels_won_pct_against` | `String` | 613 (31.8%) |  |
+| `ground_duels_won_against` | `String` | 613 (31.8%) |  |
+| `ground_duels_won_pct_against` | `String` | 614 (31.8%) |  |
+| `fouls_committed_against` | `String` | 613 (31.8%) |  |
+| `offsides_against` | `String` | 613 (31.8%) |  |
+| `yellow_cards_against` | `String` | 615 (31.9%) |  |
+| `red_cards_against` | `String` | 616 (32.0%) |  |
+| `keeper_saves_against` | `String` | 613 (31.8%) |  |
+| `successful_dribbles_against` | `String` | 613 (31.8%) |  |
+| `successful_dribbles_pct_against` | `String` | 613 (31.8%) |  |
 | `kickoff_raw` | `String` | 44 (2.3%) |  |
 | `tournament` | `String` | 0 (0.0%) |  |
 | `kickoff_utc` | `String` | 44 (2.3%) |  |
