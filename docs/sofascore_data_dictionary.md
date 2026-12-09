@@ -1,6 +1,6 @@
 # SofaScore data dictionary
 
-Generated `2026-12-05T11:01:46Z`. Parallel to Understat; never coalesced.
+Generated `2026-12-09T19:19:05Z`. Parallel to Understat; never coalesced.
 
 | Table | Grain | Notes | Rows |
 |---|---|---|---|
