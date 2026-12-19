@@ -55,6 +55,30 @@ def merge_rows(rows: list[dict], *, raw_path: Path | None = None) -> dict:
     by_id = {int(m["matchId"]): m for m in raw.get("matches") or []}
     for row in rows:
         mid = int(row["matchId"])
+        prev = by_id.get(mid) or {}
+        home_row = row.get("home") or {}
+        away_row = row.get("away") or {}
+        home = {
+            "attack": [int(x or 0) for x in home_row.get("attack") or [0, 0, 0]],
+            "dir": [int(x or 0) for x in home_row.get("dir") or [0, 0, 0]],
+            "zone": [int(x or 0) for x in home_row.get("zone") or [0, 0, 0]],
+        }
+        away = {
+            "attack": [int(x or 0) for x in away_row.get("attack") or [0, 0, 0]],
+            "dir": [int(x or 0) for x in away_row.get("dir") or [0, 0, 0]],
+            "zone": [int(x or 0) for x in away_row.get("zone") or [0, 0, 0]],
+        }
+        # Keep type-2 full-pitch channels when provided or already stored.
+        home_all = home_row.get("attack_all")
+        if home_all is None:
+            home_all = (prev.get("home") or {}).get("attack_all")
+        if home_all is not None:
+            home["attack_all"] = [int(x or 0) for x in home_all]
+        away_all = away_row.get("attack_all")
+        if away_all is None:
+            away_all = (prev.get("away") or {}).get("attack_all")
+        if away_all is not None:
+            away["attack_all"] = [int(x or 0) for x in away_all]
         by_id[mid] = {
             "matchId": mid,
             "stageId": int(row.get("stageId") or STAGE_ID),
@@ -63,16 +87,8 @@ def merge_rows(rows: list[dict], *, raw_path: Path | None = None) -> dict:
             "homeTeamName": row.get("homeTeamName") or "",
             "awayTeamName": row.get("awayTeamName") or "",
             "slug": row.get("slug") or "",
-            "home": {
-                "attack": [int(x or 0) for x in (row.get("home") or {}).get("attack") or [0, 0, 0]],
-                "dir": [int(x or 0) for x in (row.get("home") or {}).get("dir") or [0, 0, 0]],
-                "zone": [int(x or 0) for x in (row.get("home") or {}).get("zone") or [0, 0, 0]],
-            },
-            "away": {
-                "attack": [int(x or 0) for x in (row.get("away") or {}).get("attack") or [0, 0, 0]],
-                "dir": [int(x or 0) for x in (row.get("away") or {}).get("dir") or [0, 0, 0]],
-                "zone": [int(x or 0) for x in (row.get("away") or {}).get("zone") or [0, 0, 0]],
-            },
+            "home": home,
+            "away": away,
         }
     raw["matches"] = [by_id[k] for k in sorted(by_id)]
     raw["scraped_at"] = now_utc()

@@ -80,8 +80,9 @@ def triad_to_dict(vals, keys: list[str]) -> dict[str, int]:
 def build_chances_sides_serving(raw_path: Path | None = None) -> dict:
     path = raw_path or RAW
     note = (
-        "WhoScored positional feeds: Attack Sides = live-touch-channels (type 2); "
-        "Shot Directions = attempt origin L/C/R (type 6); "
+        "WhoScored: Attack Sides = matchCentreData touches in the attacking third "
+        "(isTouch, x≥66.7; L/C/R by pitch Y from the attacker’s view). "
+        "Shot Directions = attempt origin L/C/R (optamatchstatfeed type 6); "
         "Shot Zones = 6-yard / penalty area / outside (type 7). For + conceded."
     )
     empty = {

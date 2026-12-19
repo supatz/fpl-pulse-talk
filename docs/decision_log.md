@@ -19,7 +19,7 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | SofaScore big chances | Native lineup `bigChancesCreated` / `bigChancesMissed` only. No `BCS_sf` / `BCT_sf`. Player chips `BCC_sf` / `BCM_sf` / `SiB_sf` plus proxy **`BCT_xg`** = SofaScore shots with **xG > 0.3** (tooltip states this). Null when unmapped — never 0 as a stand-in. Existing BCC/BCT/BCS/BCM stay Understat. |
 | SofaScore player map | Auto-map unique club names (exact / last+initial / extra FPL surnames / same name tokens / fuzzy≥95). Duplicate FPL season rows do not block a unique `player_code`. Unmapped players stay on SofaScore visuals. Worksheet `suggested_player_code` is accepted as override when reviewed. |
 | SofaScore pages | `#insights-sofascore` (treemap, situation, against-situation, timing), `#insights-sofascore-sides`. GW slider on explore views. Situation legend uses SofaScore labels as-is. Omit last-action and attack tempo (no source). `#insights-chances-sides` is WhoScored (see below). |
-| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **WhoScored** `optamatchstatfeed`: Attack Sides = type 2 touch channels; Shot Directions = type 6 attempt origin L/C/R; Shot Zones = type 7 (6-yard / box / outside). Not SofaScore shot Y / goal-mouth. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` schema v2 (`matches[]`). Raw: `data/whoscored/raw/`. Fixture ingest must walk WhoScored Fixtures **month by month** (default HTML is only a rolling ~60-match window). GW lookup: SofaScore `match_map` + FPL `teams_gw` fill. |
+| Chances created sides | `#insights-chances-sides`. League table (for + conceded) then dual-team pitch compare. **WhoScored**: Attack Sides = `matchCentreData` **attacking-third touches** (`isTouch`, x≥66.7; L/C/R by Y); prior type-2 full channels kept as `attack_all` in raw. Shot Directions = type 6; Shot Zones = type 7. Sort columns by **value or %**. Filters: season, GW, Home/Away. Serving `ss_chances_sides.json` schema v2. Raw: `data/whoscored/raw/`. GW lookup: SofaScore `match_map` + FPL `teams_gw` fill. |
 | Concede by position | `#insights-concede-by-pos`. Per defending team: SofaScore shots/xG by shooter’s FPL position (FWD/MID/DEF), abs + %; sortable. Filters: season, GW, Home/Away, **SoT only**, multi-select zones **6-yard / In box (penalty_area) / Outside**. Serving `ss_concede_by_pos.json` from SofaScore shot grain + FPL `player_map` position. Built by `build_sofascore` (also via `refresh.command`) but **live SS API often 403s** → run `scripts/warm_sofascore.command` then refresh. |
 | SofaScore cache warm | When urllib 403s, double-click `scripts/warm_sofascore.command` (Playwright Chromium) before `refresh.command`. Solves captcha in the opened window if shown; writes `.cache/sofascore` so ingest can rebuild. |
 | Dual-range slider | Pointer-driven custom control (`web/dual-range.js`): visible thumbs are the hit targets (no native `<input type="range">` for drag). Same `mountDualRange` API for GW/price filters sitewide. |
@@ -75,6 +75,16 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | UI rollback | Keep the last two dashboard commits. Ask before going further back. |
 
 ## Chronology
+
+### 2026-12-19 — Attack Sides = attacking-third touches + value/% sort
+
+**Choice:** Replace WhoScored Attack Sides (optamatchstatfeed type 2 full channels) with L/C/R counts from `matchCentreData` events: `isTouch` and **x≥66.7** (attacking third), Y thirds for side. Keep old type-2 as `attack_all` in raw. UI adds **Sort columns by Value / %**.
+
+**Why:** Type 2 mixes middle + attack; user wants final-third channel share. Events already expose x/y per touch.
+
+**Where:** `data/whoscored/raw/positional_2026-2027.json`, `pipeline/whoscored/{ingest_positional,chances_sides}.py`, `web/chances-sides.js`, `web/index.html`.
+
+**Drawback:** Attacking-third scrape needs Live match HTML (heavier than type-2 feeds); must re-run when new GWs land.
 
 ### 2026-12-19 — WhoScored GW14–15 catch-up (chances-sides)
 

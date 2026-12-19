@@ -51,7 +51,7 @@ Hard-refresh after serving-shape changes. Understat JS/CSS/JSON use `?v=` cache 
 | `#insights-understat` | Player treemap + situation / last-action / against. Player drawer = that player’s shot mix; Against is team-only |
 | `#insights-sofascore` | SofaScore treemap + situation / against (situation) / match timing. GW slider on all views (`shot_events`). No last-action or tempo. |
 | `#insights-sofascore-sides` | SofaScore L/C/R table + dual pitch; Opta spider unchanged. |
-| `#insights-chances-sides` | League table + dual-team pitches. WhoScored Attack Sides (touches) / Shot Directions / Shot Zones — for + conceded. GW1–current (month-walk ingest). Home/Away. `ss_chances_sides.json` (schema v2 `matches`). |
+| `#insights-chances-sides` | League table + dual-team pitches. WhoScored Attack Sides = **attacking-third** touches (L/C/R) / Shot Directions / Shot Zones — for + conceded. Sort by value or %. GW1–current. Home/Away. `ss_chances_sides.json` (schema v2 `matches`). |
 | `#insights-concede-by-pos` | SofaScore shots/xG conceded by FPL shooter position (FWD/MID/DEF); zone multi-select (6-yard / in box / outside) + SoT. `ss_concede_by_pos.json`. |
 | `#gw-fdr` | Season outlook train + fixture cards. Rank bands use selectable **G/xG** (attack) and **xGC/GC** (defence). Tips dismiss with ×. |
 | `#home` | Match Insights, Player Insights, and Team Insights boards (moved from former Insights nav pages) |

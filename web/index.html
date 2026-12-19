@@ -1051,7 +1051,7 @@
         <section class="page" id="page-insights-chances-sides" hidden>
           <div class="page-head">
             <div class="name-row" data-name="insights.chances_sides.title"><h1>Chances created sides</h1></div>
-            <p class="lede">WhoScored positional report: Attack Sides, Shot Directions (L/C/R), Shot Zones — each with for and conceded. League table first; pick two teams below for pitch compare. GW + Home/Away filters apply to both.</p>
+            <p class="lede">WhoScored: Attack Sides = touches in the attacking third (L/C/R), plus Shot Directions and Shot Zones — each with for and conceded. Sort table columns by value or %. League table first; pick two teams below for pitch compare.</p>
           </div>
           <div class="ccs-page" id="ccs-root" data-name="insights.chances_sides">
             <section class="perf-controls" aria-label="Chances sides filters" data-name="insights.chances_sides.controls">
@@ -1072,6 +1072,13 @@
                 <label class="ctrl"><input type="checkbox" id="ccs-home" checked /> Home</label>
                 <label class="ctrl"><input type="checkbox" id="ccs-away" checked /> Away</label>
               </div>
+              <label class="perf-field" data-name="insights.chances_sides.controls.sort_mode">
+                <span>Sort columns by</span>
+                <select id="ccs-sort-mode">
+                  <option value="value" selected>Value</option>
+                  <option value="pct">%</option>
+                </select>
+              </label>
             </section>
             <p class="perf-status" id="ccs-status" data-name="insights.chances_sides.status"></p>
             <p class="lede tight" id="ccs-note" data-name="insights.chances_sides.note"></p>
@@ -1379,7 +1386,7 @@
   <script src="./finishing.js?v=5"></script>
   <script src="./team-sides.js?v=9"></script>
   <script src="./sofascore-sides.js?v=3"></script>
-  <script src="./chances-sides.js?v=6"></script>
+  <script src="./chances-sides.js?v=7"></script>
   <script src="./concede-by-pos.js?v=4"></script>
   <script src="./fixture-proof.js?v=4"></script>
   <script src="./fixtures-fdr.js?v=4"></script>

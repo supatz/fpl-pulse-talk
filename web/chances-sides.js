@@ -1,6 +1,6 @@
 /* Chances created sides — Attack Sides / Shot Directions / Shot Zones (WhoScored). */
 (() => {
-  const DATA_URL = "./data/ss_chances_sides.json?v=4";
+  const DATA_URL = "./data/ss_chances_sides.json?v=5";
   const VIEWS = [
     { id: "attack", label: "Attack Sides" },
     { id: "directions", label: "Shot Directions" },
@@ -27,6 +27,7 @@
     away: true,
     sortKey: "team",
     sortDir: "asc",
+    sortMode: "value",
   };
   const els = {};
   let started = false;
@@ -68,6 +69,7 @@
     els.away = $("ccs-away");
     els.teamA = $("ccs-team-a");
     els.teamB = $("ccs-team-b");
+    els.sortMode = $("ccs-sort-mode");
     els.status = $("ccs-status");
     els.note = $("ccs-note");
     els.table = $("ccs-table");
@@ -106,6 +108,10 @@
     els.teamB?.addEventListener("change", () => {
       state.teamB = els.teamB.value ? Number(els.teamB.value) : null;
       renderPitchesOnly();
+    });
+    els.sortMode?.addEventListener("change", () => {
+      state.sortMode = els.sortMode.value === "pct" ? "pct" : "value";
+      render();
     });
     if (els.views && !els.views.dataset.bound) {
       els.views.dataset.bound = "1";
@@ -345,18 +351,29 @@
       .filter((t) => t.forTotal + t.againstTotal > 0);
   }
 
+  function sortCellValue(row, key) {
+    if (key === "team") return row.short;
+    if (key === "fTot") return row.forTotal || 0;
+    if (key === "aTot") return row.againstTotal || 0;
+    const m = /^(f|a):(.+)$/.exec(key);
+    if (!m) return 0;
+    const side = m[2];
+    const against = m[1] === "a";
+    if (state.sortMode === "pct") {
+      return against ? row.againstPct?.[side] || 0 : row.forPct?.[side] || 0;
+    }
+    return against ? row.against[side] || 0 : row.for[side] || 0;
+  }
+
   function sortRows(rows) {
     const dir = state.sortDir === "desc" ? -1 : 1;
     const key = state.sortKey;
     return rows.slice().sort((a, b) => {
-      if (key === "team") return String(a.short).localeCompare(String(b.short)) * dir;
-      if (key === "fTot") return ((a.forTotal || 0) - (b.forTotal || 0)) * dir;
-      if (key === "aTot") return ((a.againstTotal || 0) - (b.againstTotal || 0)) * dir;
-      const m = /^(f|a):(.+)$/.exec(key);
-      if (!m) return 0;
-      const side = m[2];
-      const av = m[1] === "a" ? a.against[side] || 0 : a.for[side] || 0;
-      const bv = m[1] === "a" ? b.against[side] || 0 : b.for[side] || 0;
+      const av = sortCellValue(a, key);
+      const bv = sortCellValue(b, key);
+      if (typeof av === "string" || typeof bv === "string") {
+        return String(av).localeCompare(String(bv)) * dir;
+      }
       if (av !== bv) return (av - bv) * dir;
       return String(a.short).localeCompare(String(b.short));
     });
@@ -380,7 +397,12 @@
     const keys = state.view === "zones" ? ZONE_META.map((z) => z.id) : SIDES;
     const labels =
       state.view === "zones" ? ZONE_META.map((z) => z.label) : ["Left", "Center", "Right"];
-    const mark = (k) => (state.sortKey === k ? (state.sortDir === "desc" ? " ↓" : " ↑") : "");
+    const mark = (k) => {
+      if (state.sortKey !== k) return "";
+      const arrow = state.sortDir === "desc" ? " ↓" : " ↑";
+      const modeHint = k !== "team" && k !== "fTot" && k !== "aTot" ? (state.sortMode === "pct" ? " %" : " #") : "";
+      return `${modeHint}${arrow}`;
+    };
     const th = (k, lab) =>
       `<th class="ccs-sort" data-sort="${k}" scope="col">${lab}${mark(k)}</th>`;
 
@@ -406,14 +428,15 @@
 
     const metric =
       state.view === "attack"
-        ? "Attack Sides = WhoScored touch channels"
+        ? "Attack Sides = WhoScored touches in the attacking third (x≥66.7), L/C/R by pitch Y"
         : state.view === "directions"
           ? "Shot Directions = WhoScored attempt origin L/C/R"
           : "Shot Zones = WhoScored 6-yard / box / outside";
+    const sortBy = state.sortMode === "pct" ? "%" : "value";
     els.table.innerHTML = `<div class="table-scroll"><table class="data-table ccs-league">
       <thead>${head}</thead><tbody>${body}</tbody>
     </table></div>
-    <p class="footnote">Cells = count · %. ${metric}. Agn / -A = opponent for. Click headers to sort.</p>`;
+    <p class="footnote">Cells = count · %. Sort by ${sortBy}. ${metric}. Agn / -A = opponent for. Click headers to sort.</p>`;
 
     els.table.querySelectorAll("[data-sort]").forEach((el) => {
       el.addEventListener("click", () => setSort(el.dataset.sort));
