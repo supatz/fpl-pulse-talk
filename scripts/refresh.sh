@@ -38,12 +38,25 @@ refresh_dataset() {
   "$ROOT/.venv/bin/python" "$ROOT/build_understat.py" --serving-only
 
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] sofascore refresh start" | tee -a "$ROOT/logs/refresh.log" | tee -a "$ROOT/logs/sofascore_refresh.log"
-  if ! "$ROOT/.venv/bin/python" "$ROOT/build_sofascore.py" --refresh; then
+  # Live SofaScore API usually 403s. Prefer cache rebuild; only --refresh index when warm cache is current.
+  if ! "$ROOT/.venv/bin/python" "$ROOT/build_sofascore.py"; then
     ss_ok=0
     echo "WARNING: SofaScore ingest/serving failed. FPL and Understat serving were already written. Insights → SofaScore may be stale." | tee -a "$ROOT/logs/refresh.log" | tee -a "$ROOT/logs/sofascore_refresh.log"
   else
     echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] sofascore refresh done" | tee -a "$ROOT/logs/refresh.log" | tee -a "$ROOT/logs/sofascore_refresh.log"
     "$ROOT/.venv/bin/python" "$ROOT/build_serving.py"
+  fi
+
+  # WhoScored chances-sides is not in build_sofascore — rebuild serving from raw when present.
+  echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] whoscored chances-sides rebuild start" | tee -a "$ROOT/logs/refresh.log"
+  if [[ -f "$ROOT/data/whoscored/raw/positional_2026-2027.json" ]]; then
+    if ! "$ROOT/.venv/bin/python" "$ROOT/pipeline/whoscored/chances_sides.py"; then
+      echo "WARNING: WhoScored chances-sides rebuild failed." | tee -a "$ROOT/logs/refresh.log"
+    else
+      echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] whoscored chances-sides rebuild done" | tee -a "$ROOT/logs/refresh.log"
+    fi
+  else
+    echo "WARNING: No WhoScored raw file — #insights-chances-sides unchanged until a browser scrape merge." | tee -a "$ROOT/logs/refresh.log"
   fi
 
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] refresh done" | tee -a "$ROOT/logs/refresh.log"
@@ -59,6 +72,10 @@ refresh_dataset() {
     echo "Fix: double-click scripts/warm_sofascore.command, wait for DONE,"
     echo "then run this refresh again (option 1 or 3)."
   fi
+  echo
+  echo "Note: SofaScore / WhoScored new GWs need a browser warm/scrape when their sites block automation."
+  echo "  SofaScore: scripts/warm_sofascore.command"
+  echo "  WhoScored: ask Cursor to scrape + merge (not in this double-click alone)."
 }
 
 publish_git() {

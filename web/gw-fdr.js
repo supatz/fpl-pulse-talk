@@ -28,6 +28,10 @@
     gw: null,
     lastN: null,
     perMatch: false,
+    /** Rank attack bands by G (gf) or xG (xg). */
+    atkMetric: "gf",
+    /** Rank defence bands by xGC (xga) or GC (ga). */
+    defMetric: "xga",
   };
   const els = {};
   let started = false;
@@ -86,6 +90,8 @@
     els.fxTitle = $("gwfdr-fx-title");
     els.fxDl = $("gwfdr-fx-dl");
     els.perMatch = $("gwfdr-per-match");
+    els.atkMetric = $("gwfdr-atk-metric");
+    els.defMetric = $("gwfdr-def-metric");
     els.tip = $("gwfdr-tip");
   }
 
@@ -100,6 +106,14 @@
     });
     els.perMatch?.addEventListener("change", () => {
       state.perMatch = Boolean(els.perMatch.checked);
+      render();
+    });
+    els.atkMetric?.addEventListener("change", () => {
+      state.atkMetric = els.atkMetric.value === "xg" ? "xg" : "gf";
+      render();
+    });
+    els.defMetric?.addEventListener("change", () => {
+      state.defMetric = els.defMetric.value === "ga" ? "ga" : "xga";
       render();
     });
     if (els.fxDl && !els.fxDl.dataset.bound) {
@@ -301,21 +315,41 @@
     return out;
   }
 
+  function atkLabel() {
+    return state.atkMetric === "xg" ? "xG" : "G";
+  }
+
+  function defLabel() {
+    return state.defMetric === "ga" ? "GC" : "xGC";
+  }
+
   /** Ranks for Firewire / Frost / Shield using the page form window (last N). */
   function seasonRanks(season, lastN) {
     const maxFinished = maxFinishedGw(season);
     const before = maxFinished + 1;
     const rates = teamRates(season, before, lastN);
     const list = [...rates.values()];
-    const byG = [...list].sort((a, b) => b.gf - a.gf);
-    const byXga = [...list].sort((a, b) => b.xga - a.xga); // high xGA = leaky
-    const byTight = [...list].sort((a, b) => a.xga - b.xga); // low xGA = strong defence
-    const topAttack = new Set(byG.slice(0, TOP_N).map((t) => t.team_code));
-    const weakAttack = new Set(byG.slice(-TOP_N).map((t) => t.team_code));
-    const leakyDef = new Set(byXga.slice(0, TOP_N).map((t) => t.team_code));
+    const atkKey = state.atkMetric === "xg" ? "xg" : "gf";
+    const defKey = state.defMetric === "ga" ? "ga" : "xga";
+    const byAtk = [...list].sort((a, b) => b[atkKey] - a[atkKey]);
+    const byLeaky = [...list].sort((a, b) => b[defKey] - a[defKey]); // high = leaky
+    const byTight = [...list].sort((a, b) => a[defKey] - b[defKey]); // low = strong defence
+    const topAttack = new Set(byAtk.slice(0, TOP_N).map((t) => t.team_code));
+    const weakAttack = new Set(byAtk.slice(-TOP_N).map((t) => t.team_code));
+    const leakyDef = new Set(byLeaky.slice(0, TOP_N).map((t) => t.team_code));
     const tightDef = new Set(byTight.slice(0, TOP_N).map((t) => t.team_code));
     const eliteDef = new Set(byTight.slice(0, FROST_DEF_N).map((t) => t.team_code));
-    return { rates, topAttack, weakAttack, leakyDef, tightDef, eliteDef, maxFinished };
+    return {
+      rates,
+      topAttack,
+      weakAttack,
+      leakyDef,
+      tightDef,
+      eliteDef,
+      maxFinished,
+      atkKey,
+      defKey,
+    };
   }
 
   function fixturesForGw(gw) {
@@ -377,11 +411,12 @@
     const away = ranks.rates.get(String(f.away_code));
     const hShort = f.home_short || home?.short || "HOME";
     const aShort = f.away_short || away?.short || "AWAY";
+    const key = ranks.atkKey || (state.atkMetric === "xg" ? "xg" : "gf");
     return {
       home: hShort,
       away: aShort,
-      hg: home ? home.gf : null,
-      ag: away ? away.gf : null,
+      hg: home ? home[key] : null,
+      ag: away ? away[key] : null,
     };
   }
 
@@ -408,16 +443,24 @@
             .join("")
         : `<div class="gwfdr-tip-empty">None</div>`;
     els.tip.hidden = false;
-    els.tip.innerHTML = `<strong>GW ${gw}</strong>
-      <span>G / match · home left · away right</span>
+    els.tip.innerHTML = `<button type="button" class="tip-dismiss" aria-label="Close tip">×</button>
+      <strong>GW ${gw}</strong>
+      <span>${escapeHtml(atkLabel())} / match · home left · away right</span>
       <div class="gwfdr-tip-sec gwfdr-tip-sec--fire"><em>Firewire</em>${row(fire)}</div>
       <div class="gwfdr-tip-sec gwfdr-tip-sec--frost"><em>Frost</em>${row(frost)}</div>
       <div class="gwfdr-tip-sec gwfdr-tip-sec--shield"><em>Shield</em>${row(shield)}</div>`;
+    els.tip.querySelector(".tip-dismiss")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideTip();
+    });
     const pad = 14;
     const tw = els.tip.offsetWidth || 280;
     const th = els.tip.offsetHeight || 160;
-    els.tip.style.left = `${Math.min(window.innerWidth - tw - 8, event.clientX + pad)}px`;
-    els.tip.style.top = `${Math.min(window.innerHeight - th - 8, event.clientY + pad)}px`;
+    const cx = event.clientX ?? event.touches?.[0]?.clientX ?? window.innerWidth / 2;
+    const cy = event.clientY ?? event.touches?.[0]?.clientY ?? 80;
+    els.tip.style.left = `${Math.min(window.innerWidth - tw - 8, cx + pad)}px`;
+    els.tip.style.top = `${Math.min(window.innerHeight - th - 8, cy + pad)}px`;
   }
 
   /** Tag counts for every remaining GW (for relative Pulse heats). */
@@ -574,9 +617,9 @@
       <div class="name-row"><h2>Season outlook</h2></div>
       <p class="lede gwfdr-lede">Remaining GWs as a train (tags use the form window above). Hover for tagged fixtures; click to select that GW.</p>
       <ul class="gwfdr-legend">
-        <li><strong class="gwfdr-fire">Firewire</strong> — top-${TOP_N} G vs leaky top-${TOP_N} xGC</li>
-        <li><strong class="gwfdr-frost">Frost</strong> — top-${TOP_N} G vs top-${FROST_DEF_N} elite/tight defence (low-scoring)</li>
-        <li><strong class="gwfdr-shield">Shield</strong> — bottom-${TOP_N} G vs top-${TOP_N} tight defence</li>
+        <li><strong class="gwfdr-fire">Firewire</strong> — top-${TOP_N} ${atkLabel()} vs leaky top-${TOP_N} ${defLabel()}</li>
+        <li><strong class="gwfdr-frost">Frost</strong> — top-${TOP_N} ${atkLabel()} vs top-${FROST_DEF_N} elite/tight ${defLabel()} (low-scoring)</li>
+        <li><strong class="gwfdr-shield">Shield</strong> — bottom-${TOP_N} ${atkLabel()} vs top-${TOP_N} tight ${defLabel()}</li>
       </ul>
       <div class="gwfdr-train" role="list" aria-label="Season outlook by gameweek">
         ${cars
@@ -603,8 +646,19 @@
         render();
       });
       btn.addEventListener("mousemove", (event) => showBogieTip(event, g, ranks));
-      btn.addEventListener("mouseleave", hideTip);
+      btn.addEventListener("mouseleave", () => {
+        if (!window.matchMedia("(hover: none)").matches) hideTip();
+      });
       btn.addEventListener("blur", hideTip);
+      // Touch: long-press / context keeps tip open until × or outside tap.
+      btn.addEventListener(
+        "contextmenu",
+        (event) => {
+          event.preventDefault();
+          showBogieTip(event, g, ranks);
+        },
+        { passive: false }
+      );
     });
   }
 

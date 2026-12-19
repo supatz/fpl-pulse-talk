@@ -243,8 +243,35 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 }
 .player-drawer-head h2 { margin: 0; font-family: var(--serif); font-size: 1.45rem; }
 .player-drawer-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.player-drawer-scroll { overflow: auto; }
-.player-gw-table { font-size: 13px; }
+.player-drawer-scroll { overflow: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.player-drawer-metrics {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; align-items: center;
+}
+.player-drawer-metrics > span {
+  font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px;
+}
+.player-drawer-metrics label {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer; user-select: none; background: rgba(255,255,255,0.03);
+}
+.player-drawer-metrics label.is-on { border-color: var(--accent); color: var(--accent); }
+.player-drawer-metrics input { accent-color: var(--accent); margin: 0; }
+.player-gw-table { font-size: 13px; border-collapse: separate; border-spacing: 0; }
+.player-gw-table th,
+.player-gw-table td { background: var(--card); }
+.player-gw-table th:nth-child(1),
+.player-gw-table td:nth-child(1) {
+  position: sticky; left: 0; z-index: 3; min-width: 3.2rem;
+  box-shadow: 1px 0 0 var(--line);
+}
+.player-gw-table th:nth-child(2),
+.player-gw-table td:nth-child(2) {
+  position: sticky; left: 3.2rem; z-index: 3; min-width: 3.6rem;
+  box-shadow: 1px 0 0 var(--line);
+}
+.player-gw-table thead th:nth-child(1),
+.player-gw-table thead th:nth-child(2) { z-index: 4; }
 .player-gw-table tfoot td { font-weight: 700; border-top: 1px solid var(--line); }
 .player-gw-table tr.is-per90 td { color: var(--accent-2); font-weight: 600; }
 .player-drawer-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
@@ -878,17 +905,17 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 #gwfdr-fixtures {
   min-width: 0; max-width: 100%;
 }
-/* Keep the bogie train inside the page: board clips, train alone scrolls. */
+/* Train scrolls horizontally on narrow screens; bogie width stays fixed (no squash). */
 #gwfdr-season-board {
-  overflow-x: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .gwfdr-train {
   display: flex; align-items: stretch; gap: 0;
   box-sizing: border-box;
-  width: 100%; max-width: 100%; min-width: 0;
-  overflow-x: auto; overflow-y: hidden;
+  width: max-content; max-width: none; min-width: 100%;
+  overflow: visible;
   padding: 10px 4px 14px; scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
 }
 .gwfdr-coupler {
   width: 18px; flex: 0 0 18px; align-self: center; height: 6px;
@@ -931,7 +958,12 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
   background: radial-gradient(circle at 35% 35%, #6a7680, #2a323a 70%);
   border: 1px solid #1a2026; box-shadow: 0 1px 2px rgba(0,0,0,0.4);
 }
-.gwfdr-tip { max-width: 320px; }
+.gwfdr-tip.fpl-map-tip,
+.gwfdr-tip {
+  max-width: 320px;
+  padding-right: 28px;
+  pointer-events: auto; /* allow × dismiss (base .fpl-map-tip is pointer-events:none) */
+}
 .gwfdr-tip-sec { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
 .gwfdr-tip-sec em {
   display: block; font-style: normal; font-weight: 700; font-size: 11px;
@@ -1784,9 +1816,18 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 
 #tooltip {
   position: fixed; top: 0; left: 0; z-index: 90; max-width: 280px;
-  background: #efe8d8; color: #2a241c; padding: 8px 10px; border-radius: 6px;
-  font-size: 12px; line-height: 1.4; white-space: pre-line; pointer-events: none; box-shadow: var(--shadow);
+  background: #efe8d8; color: #2a241c; padding: 8px 28px 8px 10px; border-radius: 6px;
+  font-size: 12px; line-height: 1.4; white-space: pre-line; pointer-events: auto; box-shadow: var(--shadow);
 }
+#tooltip .tip-body { display: block; }
+.tip-dismiss {
+  position: absolute; top: 2px; right: 2px; width: 22px; height: 22px;
+  margin: 0; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; font-size: 16px; line-height: 1;
+  cursor: pointer; opacity: 0.7;
+}
+.tip-dismiss:hover, .tip-dismiss:focus-visible { opacity: 1; background: rgba(0,0,0,0.08); }
+.gwfdr-tip .tip-dismiss { color: #efe8d8; }
 
 .pcomp-views { gap: 6px; }
 .pcomp-panel { margin-top: 8px; }

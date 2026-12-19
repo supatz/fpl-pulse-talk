@@ -2,10 +2,33 @@ import { METRICS, METRIC_GROUP_LABELS, STORAGE_KEY, MIN_MINS_OPTIONS, formatMetr
 
 const tipEl = () => document.getElementById("tooltip");
 
+function ensureTipChrome(tip) {
+  if (!tip || tip.querySelector(".tip-dismiss")) return;
+  tip.classList.add("has-tip-dismiss");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tip-dismiss";
+  btn.setAttribute("aria-label", "Close tip");
+  btn.textContent = "×";
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    tip.hidden = true;
+  });
+  tip.appendChild(btn);
+}
+
+export function hideGlobalTip() {
+  const tip = tipEl();
+  if (tip) tip.hidden = true;
+}
+
 export function initTooltip() {
   const tip = tipEl();
   if (!tip) return;
+  ensureTipChrome(tip);
   document.addEventListener("pointerover", (e) => {
+    if (e.target.closest(".tip-dismiss")) return;
     const node = e.target.closest("[data-tip], [title]");
     if (!node) return;
     if (node.hasAttribute("title") && !node.dataset.tip) {
@@ -14,7 +37,14 @@ export function initTooltip() {
     }
     const text = node.dataset.tip;
     if (!text) return;
-    tip.textContent = text;
+    // Keep dismiss control; put tip copy in a body node.
+    let body = tip.querySelector(".tip-body");
+    if (!body) {
+      body = document.createElement("div");
+      body.className = "tip-body";
+      tip.insertBefore(body, tip.querySelector(".tip-dismiss"));
+    }
+    body.textContent = text;
     tip.hidden = false;
     moveTip(e);
   });
@@ -22,8 +52,23 @@ export function initTooltip() {
     if (!tip.hidden) moveTip(e);
   });
   document.addEventListener("pointerout", (e) => {
+    if (e.target.closest(".tip-dismiss")) return;
+    // Don't auto-hide on touch devices — user uses × or outside tap.
+    if (window.matchMedia("(hover: none)").matches) return;
     if (e.target.closest("[data-tip]")) tip.hidden = true;
   });
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (tip.hidden) return;
+      if (e.target.closest("#tooltip, .tip-dismiss, [data-tip], .gwfdr-tip, .gwfdr-bogie")) return;
+      tip.hidden = true;
+      document.querySelectorAll(".gwfdr-tip:not([hidden])").forEach((n) => {
+        n.hidden = true;
+      });
+    },
+    true
+  );
 }
 
 function moveTip(e) {

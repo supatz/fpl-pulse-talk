@@ -20,6 +20,7 @@ const SUM_RAW = [
   ["BCC-A", "big_chances_conceded"],
   ["Pts", "points"],
 ];
+const STORE_KEY = "fpl.teamDrawer.visibleMetrics";
 
 function $(id) {
   return document.getElementById(id);
@@ -28,6 +29,27 @@ function $(id) {
 function num(value) {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
+}
+
+function loadVisible(metricKeys) {
+  try {
+    const raw = sessionStorage.getItem(STORE_KEY);
+    if (!raw) return new Set(metricKeys);
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr) || !arr.length) return new Set(metricKeys);
+    const keep = new Set(arr.filter((k) => metricKeys.includes(k)));
+    return keep.size ? keep : new Set(metricKeys);
+  } catch {
+    return new Set(metricKeys);
+  }
+}
+
+function saveVisible(set) {
+  try {
+    sessionStorage.setItem(STORE_KEY, JSON.stringify([...set]));
+  } catch {
+    /* ignore */
+  }
 }
 
 export function openTeamDrawer(team, ctx) {
@@ -40,7 +62,8 @@ export function openTeamDrawer(team, ctx) {
   const matches = typeof ctx.matches === "function" ? ctx.matches() : ctx.matches || [];
   const state = ctx.state || {};
   const metricKeys = (ctx.columns || []).filter((key) => !SKIP.has(key));
-  const keys = ["gw", "opp", "venue", ...metricKeys];
+  const visible = loadVisible(metricKeys);
+  const keys = ["gw", "opp", "venue", ...metricKeys.filter((k) => visible.has(k))];
   const rows = teamGwRows(matches, team, state);
 
   title.textContent = team.team || "Team";
@@ -73,7 +96,18 @@ export function openTeamDrawer(team, ctx) {
     if (!any[key]) totals[key] = null;
   }
 
+  const picker = metricKeys
+    .map((key) => {
+      const on = visible.has(key);
+      return `<label class="${on ? "is-on" : ""}"><input type="checkbox" data-metric="${key}" ${on ? "checked" : ""}/> ${header(key)}</label>`;
+    })
+    .join("");
+
   body.innerHTML = `
+    <div class="player-drawer-metrics" data-name="teams.drawer.metrics">
+      <span>Metrics</span>
+      ${picker}
+    </div>
     <div class="player-drawer-scroll">
       <table class="data-table player-gw-table">
         <thead><tr>${keys.map((key) => `<th>${header(key)}</th>`).join("")}</tr></thead>
@@ -89,8 +123,22 @@ export function openTeamDrawer(team, ctx) {
         </tfoot>
       </table>
     </div>
-    <p class="player-drawer-note">One row per gameweek match. Against metrics use the -A suffix (e.g. SoT-A = shots on target conceded).</p>
+    <p class="player-drawer-note">GW + Opp stay frozen while you scroll. Toggle metrics above for a quieter glance. Against metrics use the -A suffix.</p>
   `;
+  body.querySelectorAll("input[data-metric]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const next = new Set();
+      body.querySelectorAll("input[data-metric]").forEach((el) => {
+        if (el.checked) next.add(el.getAttribute("data-metric"));
+      });
+      if (!next.size) {
+        input.checked = true;
+        return;
+      }
+      saveVisible(next);
+      openTeamDrawer(team, ctx);
+    });
+  });
   drawer.hidden = false;
   const scrim = $("player-drawer-scrim");
   if (scrim) scrim.hidden = false;

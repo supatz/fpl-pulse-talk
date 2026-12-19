@@ -25,7 +25,8 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | Dual-range slider | Pointer-driven custom control (`web/dual-range.js`): visible thumbs are the hit targets (no native `<input type="range">` for drag). Same `mountDualRange` API for GW/price filters sitewide. |
 | Site competition | **Premier League only** across the site. Serving (`teams_gw`, fixtures upcoming, player merge) and UI aggregations drop cups / Europe / friendlies. No competition picker. |
 | Teams table sections | Teams table columns are ordered Attack then Defence (-A), with a section band and tinted cells (`col-attack` / `col-defend`). |
-| GW FDR | `#gw-fdr`. **Firewire** = top-7 **G** vs leaky top-7 xGC; **Frost** = top-7 **G** vs top-4 elite defence; **Shield** = bottom-7 **G** vs top-7 tight defence. Page-wide **Last N** slider. Fixture cards: **Home vs Away** + tags on top, spider left · metrics right. Single Download exports all fixtures at 1080px. |
+| GW FDR | `#gw-fdr`. **Firewire** / **Frost** / **Shield** use selectable rank metrics: attack **G or xG**, defence **xGC or GC** (top-7 / bottom-7 / top-4 elite). Page-wide **Last N** slider. Season-outlook tips have × dismiss. Fixture cards: **Home vs Away** + tags; spider left · metrics right. Single Download exports all fixtures at 1080px. |
+| Drawer GW table | Player/team side drawer freezes **GW + Opp** columns; metric checkboxes hide noise (session-remembered). |
 | Fixtures FDR grid | `#fixtures`. Upcoming GW dual-range (default first 6) + **History** dual-range to refit FDR from finished current-season xG. Sort via headers (Team / Σ / GW); × hides a GW. Views: Attacking / Defensive / **Combined**. Vibrant 1–10 chips. No external FDR link. |
 | GW Review export | `#gw-review` downloads use fixed **1080** width with min **9:15** height; content **fills width** (no side letterboxing). Capture always uses an off-screen desktop layout (`gwrev-export--phone`) so phone `@media` collapse does not drive pixels. Header/footer type is large enough to read full-screen on a phone. |
 | Mobile tables / filters | Data tables keep horizontal scroll; sticky **one** identity column (player or team). Pos cells show `FWD`/`MID`/`DEF`/`GK`. Compact 2-col filter grid under ~860px. No always-on right-edge fade overlay (it painted over mid-table columns). |
@@ -74,6 +75,26 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 | UI rollback | Keep the last two dashboard commits. Ask before going further back. |
 
 ## Chronology
+
+### 2026-12-19 — WhoScored GW14–15 catch-up (chances-sides)
+
+**Choice:** Browser-scraped 20 missing Dec PL matches (`optamatchstatfeed` types 2/6/7) into `data/whoscored/raw/positional_2026-2027.json` (150 matches) and rebuilt `web/data/ss_chances_sides.json` → `gw_meta` max **15**.
+
+**Why:** `refresh.command` cannot warm WhoScored (Cloudflare); raw had stalled at GW13 while FPL/SofaScore reached GW15. User log showed SofaScore 403 → stale `finished=130` until `warm_sofascore.command`.
+
+**Where:** `data/whoscored/raw/positional_2026-2027.json`, `pipeline/whoscored/{ingest_positional,chances_sides}.py`, `web/data/ss_chances_sides.json`.
+
+**Drawback:** Next GWs still need a Cursor (or DevTools) scrape merge; double-click refresh alone only rebuilds from existing raw.
+
+### 2026-12-19 — GW FDR rank metrics, tip ×, drawer freeze, refresh SS/WS
+
+**Choice:** GW FDR attack/defence rank metrics selectable (G/xG, xGC/GC). Sticky tips get × + outside tap dismiss. Player/team drawers freeze GW+Opp and offer metric toggles. `refresh.sh` rebuilds SofaScore from cache (not live `--refresh` that 403-loops) and rebuilds WhoScored `ss_chances_sides` from raw when present.
+
+**Why:** Tips stuck on touch; users wanted control of Firewire/Shield bands; drawers too wide; refresh “OK” left SofaScore/WhoScored stuck while FPL advanced.
+
+**Where:** `web/gw-fdr.js`, `web/components.js`, `web/{player,team}-drawer.js`, `web/styles.css`, `scripts/refresh.sh`, docs.
+
+**Drawback:** New WhoScored matches still need a browser scrape merge; SofaScore new GWs still need `warm_sofascore.command` when API 403s.
 
 ### 2026-12-05 — SofaScore warm helper for refresh
 

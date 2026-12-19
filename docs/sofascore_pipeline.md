@@ -16,7 +16,7 @@ Decisions: [`decision_log.md`](./decision_log.md). Dictionary stub: [`sofascore_
 
 After filling `player_code` on the mapping worksheet, run `--maps-only` then `.venv/bin/python build_serving.py` so `BCC_sf` / `BCM_sf` / `SiB_sf` / `BCT_xg` attach.
 
-`scripts/refresh.sh` runs SofaScore **after** FPL serving. If SofaScore fails, FPL + Understat serving still complete.
+`scripts/refresh.sh` runs SofaScore **after** FPL serving using `build_sofascore.py` **without** live `--refresh` (urllib 403s would otherwise burn time and not advance the cache). Warm `.cache/sofascore` first via `warm_sofascore.command` when GWs lag. Refresh also rebuilds WhoScored `ss_chances_sides.json` from raw when that file exists. If SofaScore fails, FPL + Understat serving still complete.
 
 Python `urllib` against `api.sofascore.com` / `www.sofascore.com/api` often returns **403** (Cloudflare / Turnstile). Ingest reuses `.cache/sofascore` and keeps existing masters on failure — so a stale events-index silently freezes sides/treemap/concede-by-pos at an old GW. Client always sends `X-Requested-With: XMLHttpRequest` (required by SofaScore’s edge).
 

@@ -3,7 +3,7 @@
   "source": "whoscored.com",
   "stageId": 25544,
   "season": "2026-2027",
-  "scraped_at": "2026-12-05T09:46:10Z",
+  "scraped_at": "2026-12-19T10:15:01Z",
   "matches": [
     {
       "matchId": 1983546,
@@ -3790,6 +3790,780 @@
       }
     },
     {
+      "matchId": 1983635,
+      "stageId": 25544,
+      "homeTeamId": 189,
+      "awayTeamId": 167,
+      "homeTeamName": "Brentford",
+      "awayTeamName": "Man City",
+      "slug": "england-premier-league-2026-2027-brentford-manchester-city",
+      "home": {
+        "attack": [
+          145,
+          81,
+          109
+        ],
+        "dir": [
+          1,
+          11,
+          2
+        ],
+        "zone": [
+          2,
+          11,
+          1
+        ]
+      },
+      "away": {
+        "attack": [
+          117,
+          99,
+          114
+        ],
+        "dir": [
+          4,
+          10,
+          3
+        ],
+        "zone": [
+          2,
+          11,
+          4
+        ]
+      }
+    },
+    {
+      "matchId": 1983637,
+      "stageId": 25544,
+      "homeTeamId": 15,
+      "awayTeamId": 26,
+      "homeTeamName": "Chelsea",
+      "awayTeamName": "Liverpool",
+      "slug": "england-premier-league-2026-2027-chelsea-liverpool",
+      "home": {
+        "attack": [
+          158,
+          138,
+          97
+        ],
+        "dir": [
+          3,
+          18,
+          2
+        ],
+        "zone": [
+          3,
+          14,
+          6
+        ]
+      },
+      "away": {
+        "attack": [
+          121,
+          78,
+          85
+        ],
+        "dir": [
+          1,
+          7,
+          1
+        ],
+        "zone": [
+          0,
+          5,
+          4
+        ]
+      }
+    },
+    {
+      "matchId": 1983639,
+      "stageId": 25544,
+      "homeTeamId": 31,
+      "awayTeamId": 170,
+      "homeTeamName": "Everton",
+      "awayTeamName": "Fulham",
+      "slug": "england-premier-league-2026-2027-everton-fulham",
+      "home": {
+        "attack": [
+          186,
+          91,
+          153
+        ],
+        "dir": [
+          2,
+          17,
+          1
+        ],
+        "zone": [
+          4,
+          7,
+          9
+        ]
+      },
+      "away": {
+        "attack": [
+          94,
+          87,
+          88
+        ],
+        "dir": [
+          1,
+          10,
+          4
+        ],
+        "zone": [
+          1,
+          9,
+          5
+        ]
+      }
+    },
+    {
+      "matchId": 1983642,
+      "stageId": 25544,
+      "homeTeamId": 19,
+      "awayTeamId": 165,
+      "homeTeamName": "Leeds",
+      "awayTeamName": "Ipswich",
+      "slug": "england-premier-league-2026-2027-leeds-ipswich",
+      "home": {
+        "attack": [
+          133,
+          103,
+          120
+        ],
+        "dir": [
+          3,
+          7,
+          0
+        ],
+        "zone": [
+          1,
+          6,
+          3
+        ]
+      },
+      "away": {
+        "attack": [
+          126,
+          68,
+          112
+        ],
+        "dir": [
+          0,
+          5,
+          1
+        ],
+        "zone": [
+          0,
+          5,
+          1
+        ]
+      }
+    },
+    {
+      "matchId": 1983647,
+      "stageId": 25544,
+      "homeTeamId": 32,
+      "awayTeamId": 17,
+      "homeTeamName": "Man Utd",
+      "awayTeamName": "Coventry",
+      "slug": "england-premier-league-2026-2027-manchester-united-coventry",
+      "home": {
+        "attack": [
+          118,
+          121,
+          159
+        ],
+        "dir": [
+          5,
+          15,
+          5
+        ],
+        "zone": [
+          2,
+          13,
+          10
+        ]
+      },
+      "away": {
+        "attack": [
+          135,
+          83,
+          114
+        ],
+        "dir": [
+          1,
+          7,
+          2
+        ],
+        "zone": [
+          0,
+          4,
+          6
+        ]
+      }
+    },
+    {
+      "matchId": 1983656,
+      "stageId": 25544,
+      "homeTeamId": 23,
+      "awayTeamId": 16,
+      "homeTeamName": "Newcastle",
+      "awayTeamName": "Sunderland",
+      "slug": "england-premier-league-2026-2027-newcastle-sunderland",
+      "home": {
+        "attack": [
+          168,
+          134,
+          158
+        ],
+        "dir": [
+          5,
+          12,
+          3
+        ],
+        "zone": [
+          3,
+          9,
+          8
+        ]
+      },
+      "away": {
+        "attack": [
+          64,
+          38,
+          55
+        ],
+        "dir": [
+          2,
+          2,
+          1
+        ],
+        "zone": [
+          0,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "matchId": 1983659,
+      "stageId": 25544,
+      "homeTeamId": 174,
+      "awayTeamId": 211,
+      "homeTeamName": "Nottingham Forest",
+      "awayTeamName": "Brighton",
+      "slug": "england-premier-league-2026-2027-nottingham-forest-brighton",
+      "home": {
+        "attack": [
+          84,
+          115,
+          114
+        ],
+        "dir": [
+          5,
+          9,
+          0
+        ],
+        "zone": [
+          2,
+          8,
+          4
+        ]
+      },
+      "away": {
+        "attack": [
+          164,
+          141,
+          173
+        ],
+        "dir": [
+          4,
+          10,
+          2
+        ],
+        "zone": [
+          2,
+          9,
+          5
+        ]
+      }
+    },
+    {
+      "matchId": 1983661,
+      "stageId": 25544,
+      "homeTeamId": 30,
+      "awayTeamId": 13,
+      "homeTeamName": "Tottenham",
+      "awayTeamName": "Arsenal",
+      "slug": "england-premier-league-2026-2027-tottenham-arsenal",
+      "home": {
+        "attack": [
+          111,
+          81,
+          107
+        ],
+        "dir": [
+          0,
+          12,
+          1
+        ],
+        "zone": [
+          0,
+          8,
+          5
+        ]
+      },
+      "away": {
+        "attack": [
+          142,
+          97,
+          170
+        ],
+        "dir": [
+          1,
+          9,
+          0
+        ],
+        "zone": [
+          2,
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "matchId": 1983664,
+      "stageId": 25544,
+      "homeTeamId": 13,
+      "awayTeamId": 183,
+      "homeTeamName": "Arsenal",
+      "awayTeamName": "Bournemouth",
+      "slug": "england-premier-league-2026-2027-arsenal-bournemouth",
+      "home": {
+        "attack": [
+          119,
+          114,
+          194
+        ],
+        "dir": [
+          2,
+          10,
+          1
+        ],
+        "zone": [
+          2,
+          9,
+          2
+        ]
+      },
+      "away": {
+        "attack": [
+          144,
+          100,
+          121
+        ],
+        "dir": [
+          5,
+          10,
+          3
+        ],
+        "zone": [
+          3,
+          10,
+          5
+        ]
+      }
+    },
+    {
+      "matchId": 1983666,
+      "stageId": 25544,
+      "homeTeamId": 211,
+      "awayTeamId": 31,
+      "homeTeamName": "Brighton",
+      "awayTeamName": "Everton",
+      "slug": "england-premier-league-2026-2027-brighton-everton",
+      "home": {
+        "attack": [
+          124,
+          87,
+          120
+        ],
+        "dir": [
+          3,
+          10,
+          5
+        ],
+        "zone": [
+          1,
+          13,
+          3
+        ]
+      },
+      "away": {
+        "attack": [
+          183,
+          111,
+          114
+        ],
+        "dir": [
+          3,
+          7,
+          3
+        ],
+        "zone": [
+          1,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "matchId": 1983668,
+      "stageId": 25544,
+      "homeTeamId": 17,
+      "awayTeamId": 24,
+      "homeTeamName": "Coventry",
+      "awayTeamName": "Aston Villa",
+      "slug": "england-premier-league-2026-2027-coventry-aston-villa",
+      "home": {
+        "attack": [
+          98,
+          93,
+          176
+        ],
+        "dir": [
+          2,
+          9,
+          3
+        ],
+        "zone": [
+          0,
+          7,
+          7
+        ]
+      },
+      "away": {
+        "attack": [
+          88,
+          81,
+          59
+        ],
+        "dir": [
+          1,
+          12,
+          4
+        ],
+        "zone": [
+          2,
+          9,
+          6
+        ]
+      }
+    },
+    {
+      "matchId": 1983670,
+      "stageId": 25544,
+      "homeTeamId": 162,
+      "awayTeamId": 32,
+      "homeTeamName": "Crystal Palace",
+      "awayTeamName": "Man Utd",
+      "slug": "england-premier-league-2026-2027-crystal-palace-manchester-united",
+      "home": {
+        "attack": [
+          70,
+          66,
+          78
+        ],
+        "dir": [
+          1,
+          7,
+          1
+        ],
+        "zone": [
+          1,
+          6,
+          2
+        ]
+      },
+      "away": {
+        "attack": [
+          147,
+          148,
+          247
+        ],
+        "dir": [
+          5,
+          15,
+          5
+        ],
+        "zone": [
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "matchId": 1983673,
+      "stageId": 25544,
+      "homeTeamId": 170,
+      "awayTeamId": 189,
+      "homeTeamName": "Fulham",
+      "awayTeamName": "Brentford",
+      "slug": "england-premier-league-2026-2027-fulham-brentford",
+      "home": {
+        "attack": [
+          129,
+          82,
+          155
+        ],
+        "dir": [
+          2,
+          14,
+          6
+        ],
+        "zone": [
+          0,
+          17,
+          5
+        ]
+      },
+      "away": {
+        "attack": [
+          99,
+          85,
+          127
+        ],
+        "dir": [
+          0,
+          10,
+          2
+        ],
+        "zone": [
+          1,
+          9,
+          2
+        ]
+      }
+    },
+    {
+      "matchId": 1983676,
+      "stageId": 25544,
+      "homeTeamId": 214,
+      "awayTeamId": 30,
+      "homeTeamName": "Hull",
+      "awayTeamName": "Tottenham",
+      "slug": "england-premier-league-2026-2027-hull-tottenham",
+      "home": {
+        "attack": [
+          70,
+          52,
+          66
+        ],
+        "dir": [
+          1,
+          11,
+          0
+        ],
+        "zone": [
+          0,
+          6,
+          5
+        ]
+      },
+      "away": {
+        "attack": [
+          183,
+          148,
+          167
+        ],
+        "dir": [
+          5,
+          12,
+          4
+        ],
+        "zone": [
+          4,
+          9,
+          8
+        ]
+      }
+    },
+    {
+      "matchId": 1983679,
+      "stageId": 25544,
+      "homeTeamId": 165,
+      "awayTeamId": 23,
+      "homeTeamName": "Ipswich",
+      "awayTeamName": "Newcastle",
+      "slug": "england-premier-league-2026-2027-ipswich-newcastle",
+      "home": {
+        "attack": [
+          86,
+          91,
+          131
+        ],
+        "dir": [
+          1,
+          10,
+          2
+        ],
+        "zone": [
+          1,
+          8,
+          4
+        ]
+      },
+      "away": {
+        "attack": [
+          131,
+          84,
+          105
+        ],
+        "dir": [
+          2,
+          6,
+          5
+        ],
+        "zone": [
+          0,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "matchId": 1983682,
+      "stageId": 25544,
+      "homeTeamId": 26,
+      "awayTeamId": 19,
+      "homeTeamName": "Liverpool",
+      "awayTeamName": "Leeds",
+      "slug": "england-premier-league-2026-2027-liverpool-leeds",
+      "home": {
+        "attack": [
+          152,
+          101,
+          86
+        ],
+        "dir": [
+          5,
+          12,
+          1
+        ],
+        "zone": [
+          2,
+          13,
+          3
+        ]
+      },
+      "away": {
+        "attack": [
+          125,
+          101,
+          134
+        ],
+        "dir": [
+          3,
+          9,
+          0
+        ],
+        "zone": [
+          1,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "matchId": 1983685,
+      "stageId": 25544,
+      "homeTeamId": 167,
+      "awayTeamId": 15,
+      "homeTeamName": "Man City",
+      "awayTeamName": "Chelsea",
+      "slug": "england-premier-league-2026-2027-manchester-city-chelsea",
+      "home": {
+        "attack": [
+          173,
+          136,
+          165
+        ],
+        "dir": [
+          2,
+          13,
+          1
+        ],
+        "zone": [
+          2,
+          11,
+          2
+        ]
+      },
+      "away": {
+        "attack": [
+          58,
+          74,
+          88
+        ],
+        "dir": [
+          0,
+          6,
+          1
+        ],
+        "zone": [
+          3,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "matchId": 1983688,
+      "stageId": 25544,
+      "homeTeamId": 16,
+      "awayTeamId": 174,
+      "homeTeamName": "Sunderland",
+      "awayTeamName": "Nottingham Forest",
+      "slug": "england-premier-league-2026-2027-sunderland-nottingham-forest",
+      "home": {
+        "attack": [
+          83,
+          83,
+          104
+        ],
+        "dir": [
+          0,
+          12,
+          1
+        ],
+        "zone": [
+          4,
+          4,
+          5
+        ]
+      },
+      "away": {
+        "attack": [
+          124,
+          81,
+          120
+        ],
+        "dir": [
+          3,
+          8,
+          2
+        ],
+        "zone": [
+          3,
+          5,
+          5
+        ]
+      }
+    },
+    {
       "matchId": 1983814,
       "stageId": 25544,
       "homeTeamId": 183,
@@ -5592,6 +6366,92 @@
           0,
           6,
           3
+        ]
+      }
+    },
+    {
+      "matchId": 1983856,
+      "stageId": 25544,
+      "homeTeamId": 183,
+      "awayTeamId": 214,
+      "homeTeamName": "Bournemouth",
+      "awayTeamName": "Hull",
+      "slug": "england-premier-league-2026-2027-bournemouth-hull",
+      "home": {
+        "attack": [
+          201,
+          143,
+          203
+        ],
+        "dir": [
+          2,
+          17,
+          5
+        ],
+        "zone": [
+          1,
+          14,
+          9
+        ]
+      },
+      "away": {
+        "attack": [
+          56,
+          52,
+          91
+        ],
+        "dir": [
+          0,
+          6,
+          0
+        ],
+        "zone": [
+          0,
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "matchId": 1983857,
+      "stageId": 25544,
+      "homeTeamId": 24,
+      "awayTeamId": 162,
+      "homeTeamName": "Aston Villa",
+      "awayTeamName": "Crystal Palace",
+      "slug": "england-premier-league-2026-2027-aston-villa-crystal-palace",
+      "home": {
+        "attack": [
+          213,
+          153,
+          213
+        ],
+        "dir": [
+          2,
+          14,
+          6
+        ],
+        "zone": [
+          1,
+          14,
+          6
+        ]
+      },
+      "away": {
+        "attack": [
+          70,
+          47,
+          61
+        ],
+        "dir": [
+          0,
+          4,
+          1
+        ],
+        "zone": [
+          0,
+          4,
+          1
         ]
       }
     }

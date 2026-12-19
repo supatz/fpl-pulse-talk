@@ -18,9 +18,9 @@ import {
   renderMatchBoard,
   renderTicker,
   saveState,
-} from "./components.js?v=20";
-import { bindPlayerDrawer, openPlayerDrawer } from "./player-drawer.js?v=6";
-import { openTeamDrawer } from "./team-drawer.js?v=1";
+} from "./components.js?v=22";
+import { bindPlayerDrawer, openPlayerDrawer } from "./player-drawer.js?v=8";
+import { openTeamDrawer } from "./team-drawer.js?v=3";
 
 const DATA = {};
 const FILES = ["meta.json", "players_matches.json", "fixtures.json", "teams_gw.json"];

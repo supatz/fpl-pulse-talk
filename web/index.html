@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=70" />
+  <link rel="stylesheet" href="./styles.css?v=72" />
   <link rel="stylesheet" href="./understat-shots.css?v=22" />
 </head>
 <body>
@@ -1295,6 +1295,20 @@
                 <span>Last <strong id="gwfdr-lastn-val">—</strong> finished GWs</span>
                 <input type="range" id="gwfdr-lastn" min="1" max="10" step="1" value="10" />
               </label>
+              <label class="perf-field" data-name="gw_fdr.controls.attack_metric">
+                <span>Top / bottom attack by</span>
+                <select id="gwfdr-atk-metric">
+                  <option value="gf" selected>G</option>
+                  <option value="xg">xG</option>
+                </select>
+              </label>
+              <label class="perf-field" data-name="gw_fdr.controls.defence_metric">
+                <span>Top / leaky defence by</span>
+                <select id="gwfdr-def-metric">
+                  <option value="xga" selected>xGC</option>
+                  <option value="ga">GC</option>
+                </select>
+              </label>
               <label class="perf-field gwfdr-toggle" data-name="gw_fdr.controls.per_match">
                 <input type="checkbox" id="gwfdr-per-match" />
                 <span>Per match</span>
@@ -1364,13 +1378,13 @@
   <script src="./player-comparison.js?v=4"></script>
   <script src="./finishing.js?v=5"></script>
   <script src="./team-sides.js?v=9"></script>
-  <script src="./sofascore-sides.js?v=2"></script>
-  <script src="./chances-sides.js?v=5"></script>
-  <script src="./concede-by-pos.js?v=3"></script>
+  <script src="./sofascore-sides.js?v=3"></script>
+  <script src="./chances-sides.js?v=6"></script>
+  <script src="./concede-by-pos.js?v=4"></script>
   <script src="./fixture-proof.js?v=4"></script>
   <script src="./fixtures-fdr.js?v=4"></script>
   <script src="./gw-review.js?v=14"></script>
-  <script src="./gw-fdr.js?v=13"></script>
-  <script type="module" src="./app.js?v=31"></script>
+  <script src="./gw-fdr.js?v=15"></script>
+  <script type="module" src="./app.js?v=33"></script>
 </body>
 </html>
