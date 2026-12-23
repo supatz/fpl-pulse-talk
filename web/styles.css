@@ -438,7 +438,7 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 .perf-dot circle:hover { filter: brightness(1.15); }
 .perf-label { fill: var(--ink); font-size: 11px; font-weight: 600; pointer-events: none; }
 .fpl-map-tip {
-  position: fixed; z-index: 100; pointer-events: none; max-width: 280px;
+  position: fixed; z-index: 100; pointer-events: none; max-width: 300px;
   padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
   background: rgba(12, 18, 24, 0.96); color: var(--ink); box-shadow: var(--shadow);
   font-size: 12px; line-height: 1.45;
@@ -454,6 +454,41 @@ main { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28
 }
 .fpl-tip-grid span { color: var(--muted); }
 .fpl-tip-grid b { font-weight: 600; text-align: right; }
+/* Last-N strip: opp over GI(xGI); latest left; wraps to next line when tight. */
+.tip-recent {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tip-recent-cell {
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  min-width: 2.7rem;
+  flex: 0 0 auto;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3px 5px 4px;
+  line-height: 1.2;
+}
+.tip-recent-cell:last-child { border-right: none; }
+.tip-recent-opp {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.tip-recent-val {
+  font-size: 9px;
+  font-weight: 500;
+  color: #c5d0d6;
+  white-space: nowrap;
+}
 @media (max-width: 760px) {
   .fpl-map-field, .fpl-map-gw .dual-range, .perf-field, .perf-gw .dual-range { flex-wrap: wrap; }
   .fpl-map-team-actions { margin-left: 0; }

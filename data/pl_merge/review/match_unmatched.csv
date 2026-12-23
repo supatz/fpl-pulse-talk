@@ -5,3 +5,4 @@ understat_match_id,season,kickoff_raw,home_team_id,away_team_id,is_result,home_c
 31382,2026-2027,2027-01-16 15:00:00,244,220,false,94,Brentford,36,Brighton,2027-01-16,no_fpl_fixture
 31396,2026-2027,2027-01-23 15:00:00,245,80,false,2,Leeds,8,Chelsea,2027-01-23,no_fpl_fixture
 31407,2026-2027,2027-01-30 15:00:00,244,89,false,94,Brentford,1,Manchester United,2027-01-30,no_fpl_fixture
+31433,2026-2027,2027-02-20 15:00:00,220,82,false,36,Brighton,6,Tottenham,2027-02-20,no_fpl_fixture

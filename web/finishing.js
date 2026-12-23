@@ -283,6 +283,15 @@
       .replace(/"/g, "&quot;");
   }
 
+  function recentFooter(d) {
+    return window.TipRecentMatches?.html(state.rows, {
+      playerCode: d.key,
+      season: state.season,
+      gwFrom: state.gwFrom,
+      gwTo: state.gwTo,
+    }) || "";
+  }
+
   function showTip(event, d) {
     if (!els.tip) return;
     const bubble = state.per90 ? "xG/90" : "xG";
@@ -298,9 +307,10 @@
         <span>xG</span><b>${d.xG.toFixed(2)}</b>
         <span>xG/90</span><b>${d.xg90.toFixed(2)}</b>
         <span>Bubble</span><b>${bubble}</b>
-      </div>`;
-    els.tip.style.left = `${Math.min(window.innerWidth - 295, event.clientX + 14)}px`;
-    els.tip.style.top = `${Math.min(window.innerHeight - 180, event.clientY + 14)}px`;
+      </div>
+      ${recentFooter(d)}`;
+    els.tip.style.left = `${Math.min(window.innerWidth - 310, event.clientX + 14)}px`;
+    els.tip.style.top = `${Math.min(window.innerHeight - 240, event.clientY + 14)}px`;
   }
 
   function hideTip() {

@@ -76,6 +76,14 @@ Related docs: [README](../README.md) · [dashboard](./dashboard_readme.md) · [F
 
 ## Chronology
 
+### 2026-12-19 — Player tip footer: last 5 × xGI / GI
+
+**Choice:** Player tooltips on `#insights-player-performance`, `#insights-fpl-treemap`, and `#insights-finishing` append a wrapping column strip of the **last 5** appearances (latest left): opponent code over **GI(xGI)**. Shared helper `web/tip-recent-matches.js`.
+
+**Why:** Quick glance at recent involvement without opening the drawer; grid reads faster than stacked lines.
+
+**Where:** `web/tip-recent-matches.js`, `web/{player-performance,fpl-treemap,finishing}.js`, `web/styles.css`.
+
 ### 2026-12-19 — Attack Sides = attacking-third touches + value/% sort
 
 **Choice:** Replace WhoScored Attack Sides (optamatchstatfeed type 2 full channels) with L/C/R counts from `matchCentreData` events: `isTouch` and **x≥66.7** (attacking third), Y thirds for side. Keep old type-2 as `attack_all` in raw. UI adds **Sort columns by Value / %**.

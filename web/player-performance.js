@@ -638,6 +638,15 @@
     });
   }
 
+  function recentFooter(player) {
+    return window.TipRecentMatches?.html(state.rows, {
+      playerCode: player.key,
+      season: state.season,
+      gwFrom: state.gwFrom,
+      gwTo: state.gwTo,
+    }) || "";
+  }
+
   function showTip(event, player, metrics) {
     const { xM, yM, sizeM, sortM } = metrics;
     const per90 = state.per90 ? " /90" : "";
@@ -647,10 +656,11 @@
     els.tip.innerHTML = `<strong>${escapeHtml(player.player_name)} · ${escapeHtml(player.team_short)}</strong>
       ${xM.short}${per90}: ${format(player.x, xDigits)} · ${yM.short}${per90}: ${format(player.y, yDigits)}<br>
       ${sizeM.short}: ${format(player.size, sizeM.digits)} · ${sortM.short}${per90}: ${format(player.sortVal, sortDigits)}<br>
-      <span>${player.apps} apps · ${format(player.minutes, 0)} mins · ${format(player.minutes / player.apps, 0)} mins/app</span>`;
+      <span>${player.apps} apps · ${format(player.minutes, 0)} mins · ${format(player.minutes / player.apps, 0)} mins/app</span>
+      ${recentFooter(player)}`;
     els.tip.hidden = false;
-    els.tip.style.left = `${Math.min(window.innerWidth - 295, event.clientX + 14)}px`;
-    els.tip.style.top = `${Math.min(window.innerHeight - 140, event.clientY + 14)}px`;
+    els.tip.style.left = `${Math.min(window.innerWidth - 310, event.clientX + 14)}px`;
+    els.tip.style.top = `${Math.min(window.innerHeight - 220, event.clientY + 14)}px`;
   }
 
   function hideTip() {
